@@ -73,3 +73,13 @@ select { width: auto; }
 .auth { max-width: 400px; margin: 24px auto; }
 .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: grid; place-items: center; z-index: 50; padding: 16px; }
 .lightbox img { max-height: 90vh; border-radius: 8px; }
+
+/* Barra in basso */
+.container { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; background: var(--bg);
+  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tab { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 0 10px; color: var(--mute);
+  text-decoration: none; font-size: .72rem; font-weight: 600; }
+.tab.on { color: var(--ink); }
+.chip { text-decoration: none; color: inherit; }
+.hero .btn { margin-top: 8px; }

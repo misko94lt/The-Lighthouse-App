@@ -56,7 +56,7 @@ export default function ArtistPage() {
         </div>
       </section>
 
-      <div className="tags">{(a.styles || []).map((s) => <Link key={s} to={`/?style=${encodeURIComponent(s)}`} className="tag">{s}</Link>)}</div>
+      <div className="tags">{(a.styles || []).map((s) => <Link key={s} to={`/artisti?style=${encodeURIComponent(s)}`} className="tag">{s}</Link>)}</div>
       {a.bio && <p>{a.bio}</p>}
 
       <div className="facts">
