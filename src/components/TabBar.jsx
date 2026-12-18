@@ -1,10 +1,11 @@
 // Barra con i pulsanti in basso, come in un'app.
 import { NavLink } from "react-router-dom";
-import { HomeIcon, CompassIcon, PinIcon, BagIcon, UserIcon } from "./Icons";
+import { HomeIcon, CompassIcon, GridIcon, PinIcon, BagIcon, UserIcon } from "./Icons";
 
 const tabs = [
   { to: "/", label: "Home", end: true, Icon: HomeIcon },
   { to: "/artisti", label: "Artisti", Icon: CompassIcon },
+  { to: "/ispirazione", label: "Ispira", Icon: GridIcon },
   { to: "/mappa", label: "Mappa", Icon: PinIcon },
   { to: "/merch", label: "Merch", Icon: BagIcon },
   { to: "/account", label: "Account", Icon: UserIcon },

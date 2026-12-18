@@ -16,3 +16,4 @@ export const NavIcon = (p) => <I {...p}><path d="M21 3 3 10.5l7.5 3 3 7.5z" /></
 export const BackIcon = (p) => <I {...p}><path d="m15 18-6-6 6-6" /></I>;
 export const VerifiedIcon = (p) => <I {...p}><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></I>;
 export const ShareIcon = (p) => <I {...p}><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v8h14v-8" /></I>;
+export const GridIcon = (p) => <I {...p}><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></I>;

@@ -26,9 +26,14 @@ export default function HomePage() {
       </section>
 
       {styles.length > 0 && (
-        <div className="chips">
-          {styles.map((s) => <Link key={s} to={`/artisti?style=${encodeURIComponent(s)}`} className="chip">{s}</Link>)}
-        </div>
+        <>
+          <h2 className="section">Lasciati ispirare</h2>
+          <p className="serif muted sub">Sfoglia i lavori per stile</p>
+          <div className="chips">
+            <Link to="/ispirazione" className="chip on">Tutti</Link>
+            {styles.map((s) => <Link key={s} to={`/ispirazione?style=${encodeURIComponent(s)}`} className="chip">{s}</Link>)}
+          </div>
+        </>
       )}
 
       <h2 className="section">I più votati</h2>

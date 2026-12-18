@@ -11,6 +11,7 @@ import MapPage from "./pages/MapPage";
 import MerchPage from "./pages/MerchPage";
 import SettingsPage from "./pages/SettingsPage";
 import AdminPage from "./pages/AdminPage";
+import InspirationPage from "./pages/InspirationPage";
 import { isDemo } from "./lib/supabase";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/artisti" element={<ArtistsPage />} />
+          <Route path="/ispirazione" element={<InspirationPage />} />
           <Route path="/mappa" element={<MapPage />} />
           <Route path="/merch" element={<MerchPage />} />
           <Route path="/impostazioni" element={<SettingsPage />} />
