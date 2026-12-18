@@ -11,12 +11,23 @@ Play Store con lo stesso codice.
 - **Recensioni**: chi ha un account scrive una recensione per artista, con foto facoltativa.
   Media voti calcolata dal database.
 - **Rivendica profilo**: un tatuatore chiede il suo profilo, l'admin approva.
+- **Preferiti** (cuore), **Mappa** degli artisti, **Merch** (link al negozio), **Impostazioni** con modalità scura.
+- **Admin** (`/admin`): aggiungi/modifica/elimina artisti con foto e coordinate, approva le rivendicazioni.
 - Tutto è visibile **senza login**; il login serve solo per scrivere.
 - Senza Supabase collegato parte in **modalità demo** con 3 artisti di esempio.
 
 ## Database
 `supabase/schema.sql` → incollalo in Supabase > SQL Editor > Run.
 (Cancella e ricrea le tabelle: va usato solo su un database vuoto.)
+
+## Diventare admin
+1. Registrati nell'app (Account > Registrati) con la tua email.
+2. In Supabase > SQL Editor esegui (con la TUA email):
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'tua@email.com');
+   ```
+3. Riapri l'app: in Account compare "Pannello Admin".
 
 ## Collegare Supabase
 Servono due valori da Supabase > Project Settings > API:
@@ -39,6 +50,8 @@ src/App.jsx               pagine e indirizzi
 src/pages/HomePage.jsx    ricerca + lista
 src/pages/ArtistPage.jsx  profilo artista
 src/pages/LoginPage.jsx   accesso / registrazione
+src/pages/AdminPage.jsx   pannello admin
+src/pages/MapPage.jsx     mappa artisti
 src/lib/api.js            tutte le query al database
 src/lib/auth.jsx          utente loggato
 src/lib/demoData.js       dati di esempio
