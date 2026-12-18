@@ -108,3 +108,61 @@ export async function claimArtist({ artistId, userId, message }) {
     throw error;
   }
 }
+
+/* ---------- ADMIN ---------- */
+// Funzionano solo se il tuo profilo ha ruolo "admin":
+// il database rifiuta queste operazioni a chiunque altro.
+
+// Trasforma "Giulia Neri" in "giulia-neri" (per il link del profilo).
+export const slugify = (s) =>
+  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+export async function saveArtist(fields, id) {
+  if (isDemo) throw new Error(DEMO_MSG);
+  const q = id
+    ? supabase.from("artists").update(fields).eq("id", id)
+    : supabase.from("artists").insert(fields);
+  const { data, error } = await q.select().single();
+  if (error) {
+    if (error.code === "23505") throw new Error("Esiste già un artista con questo link (slug). Cambialo.");
+    throw error;
+  }
+  return data;
+}
+
+export async function deleteArtist(id) {
+  if (isDemo) throw new Error(DEMO_MSG);
+  const { error } = await supabase.from("artists").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function addPhoto(artistId, url, position) {
+  if (isDemo) throw new Error(DEMO_MSG);
+  const { error } = await supabase.from("artist_photos").insert({ artist_id: artistId, url, position });
+  if (error) throw error;
+}
+
+export async function deletePhoto(id) {
+  if (isDemo) throw new Error(DEMO_MSG);
+  const { error } = await supabase.from("artist_photos").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// Richieste "questo profilo è mio", le più recenti prima.
+export async function getClaims() {
+  if (isDemo) return [];
+  const { data, error } = await supabase
+    .from("artist_claims")
+    .select("*, artists(name, slug), profiles(full_name)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+// status: "approved" (diventa proprietario del profilo) o "rejected"
+export async function setClaimStatus(id, status) {
+  if (isDemo) throw new Error(DEMO_MSG);
+  const { error } = await supabase.from("artist_claims").update({ status }).eq("id", id);
+  if (error) throw error;
+}

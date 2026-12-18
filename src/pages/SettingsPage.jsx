@@ -1,6 +1,7 @@
 // Impostazioni: modalità scura e link utili.
 import { Link } from "react-router-dom";
 import { useTheme } from "../lib/theme";
+import { useAuth } from "../lib/auth";
 import Logo from "../components/Logo";
 import { INSTAGRAM_URL, STORE_URL, COOKIE_URL, PRIVACY_URL, CONTACT_URL } from "../lib/links";
 
@@ -18,6 +19,7 @@ const Row = ({ href, to, children }) =>
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const { isAdmin } = useAuth();
   return (
     <>
       <h1 className="display page-title">Impostazioni</h1>
@@ -29,6 +31,7 @@ export default function SettingsPage() {
       <h3 className="label">Il tuo account</h3>
       <Row to="/account">Accesso e profilo</Row>
       <Row to="/artisti?fav=1">I tuoi preferiti</Row>
+      {isAdmin && <Row to="/admin">Pannello Admin</Row>}
 
       <h3 className="label">Seguici</h3>
       <Row href={INSTAGRAM_URL}>Instagram @_thelighthousee</Row>

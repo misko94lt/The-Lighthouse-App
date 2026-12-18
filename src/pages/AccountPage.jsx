@@ -7,7 +7,7 @@ import LoginPage from "./LoginPage";
 const SettingsLink = () => <p className="center"><Link to="/impostazioni" className="btn btn-ghost">Impostazioni</Link></p>;
 
 export default function AccountPage() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, isAdmin, signOut } = useAuth();
   if (isDemo || !user) return <><LoginPage /><SettingsLink /></>;
   const roles = { customer: "Cliente", artist: "Artista", admin: "Admin" };
   return (
@@ -15,6 +15,7 @@ export default function AccountPage() {
       <h1>{profile?.full_name || "Il tuo account"}</h1>
       <p className="muted">{user.email}</p>
       <p>Ruolo: <strong>{roles[profile?.role] || "Cliente"}</strong></p>
+      {isAdmin && <Link to="/admin" className="btn">Pannello Admin</Link>}
       <button className="btn btn-ghost" onClick={signOut}>Esci</button>
       <Link to="/impostazioni" className="link-btn">Impostazioni</Link>
     </section>
