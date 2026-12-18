@@ -166,3 +166,25 @@ export async function setClaimStatus(id, status) {
   const { error } = await supabase.from("artist_claims").update({ status }).eq("id", id);
   if (error) throw error;
 }
+
+/* ---------- ISPIRAZIONE ---------- */
+// Tutte le foto dei lavori, le più recenti prima, con l'artista che le ha fatte.
+// page parte da 0; ogni pagina ha PAGE_SIZE foto.
+export const PAGE_SIZE = 30;
+export async function getFeed({ style = "", page = 0 } = {}) {
+  if (isDemo) {
+    const all = demoArtists.flatMap((a) =>
+      (demoPhotos[a.id] || []).map((p) => ({ ...p, artists: a })));
+    const list = style ? all.filter((p) => p.artists.styles.includes(style)) : all;
+    return list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  }
+  let q = supabase
+    .from("artist_photos")
+    .select("id, url, caption, created_at, artists!inner(id, name, slug, styles, city, avatar_url, verified)");
+  if (style) q = q.contains("artists.styles", [style]);
+  const { data, error } = await q
+    .order("created_at", { ascending: false })
+    .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+  if (error) throw error;
+  return data;
+}
