@@ -29,6 +29,9 @@ export function AuthProvider({ children }) {
     signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
     signUp: (email, password, fullName) =>
       supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: window.location.origin } }),
+    // Accesso con Google: si apre la pagina di Google e poi si torna qui (su "next").
+    signInWithGoogle: (next = "/") =>
+      supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + next } }),
     signOut: () => supabase.auth.signOut(),
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
