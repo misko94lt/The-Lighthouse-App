@@ -9,15 +9,15 @@ const img = (seed) => {
 };
 
 export const demoArtists = [
-  { id: "d1", slug: "giulia-neri", name: "Giulia Neri", studio_name: "Ink Atelier", city: "Milano",
+  { id: "d1", slug: "giulia-neri", name: "Giulia Neri", studio_name: "Ink Atelier", city: "Milano", address: "Via Tortona 12, Milano", lat: 45.4520, lng: 9.1665,
     styles: ["fine line", "botanico"], bio: "Linee sottili e fiori. Lavoro solo su appuntamento.",
     instagram: "giulia.ink", price_from: 120, walk_ins: false, languages: ["it", "en"], verified: true,
     rating_avg: 4.8, review_count: 3, avatar_url: img("giulia"), cover_url: img("giulia-cover") },
-  { id: "d2", slug: "marco-blackwork", name: "Marco Rossi", studio_name: "Black Lantern", city: "Torino",
+  { id: "d2", slug: "marco-blackwork", name: "Marco Rossi", studio_name: "Black Lantern", city: "Torino", address: "Via Po 20, Torino", lat: 45.0687, lng: 7.6930,
     styles: ["blackwork", "geometrico"], bio: "Blackwork pesante e geometrie. Walk-in il sabato.",
     instagram: "marco.blackwork", price_from: 150, walk_ins: true, languages: ["it"], verified: false,
     rating_avg: 4.5, review_count: 2, avatar_url: img("marco"), cover_url: img("marco-cover") },
-  { id: "d3", slug: "sara-realism", name: "Sara Bianchi", studio_name: "Faro Tattoo", city: "Roma",
+  { id: "d3", slug: "sara-realism", name: "Sara Bianchi", studio_name: "Faro Tattoo", city: "Roma", address: "Via del Pigneto 30, Roma", lat: 41.8889, lng: 12.5286,
     styles: ["realistico", "ritratti"], bio: "Ritratti realistici in bianco e nero.",
     instagram: "sara.realism", price_from: 200, walk_ins: false, languages: ["it", "es"], verified: true,
     rating_avg: 4.9, review_count: 1, avatar_url: img("sara"), cover_url: img("sara-cover") },

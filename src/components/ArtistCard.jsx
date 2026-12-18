@@ -1,25 +1,36 @@
+// Scheda artista grande, con copertina (stile della vecchia demo).
 import { Link } from "react-router-dom";
 import Stars from "./Stars";
 import Avatar from "./Avatar";
+import HeartButton from "./HeartButton";
+import { PinIcon, VerifiedIcon } from "./Icons";
 
 export default function ArtistCard({ artist: a }) {
   return (
-    <Link to={`/a/${a.slug}`} className="card artist-card">
-      <Avatar url={a.avatar_url} name={a.name} />
-      <div className="grow">
-        <div className="row">
-          <strong>{a.name}</strong>
-          {a.verified && <span className="badge" title="Profilo verificato">✓</span>}
+    <Link to={`/a/${a.slug}`} className="acard">
+      <div className="acard-cover">
+        {a.cover_url ? <img src={a.cover_url} alt="" loading="lazy" /> : <div className="ph" />}
+        <div className="acard-shade" />
+        <HeartButton id={a.id} className="acard-heart" />
+        <div className="acard-who">
+          <Avatar url={a.avatar_url} name={a.name} size={52} />
+          <div className="grow">
+            <div className="acard-name">{a.name}{a.verified && <VerifiedIcon size={16} />}</div>
+            <div className="acard-style">{(a.styles || []).slice(0, 2).join(" · ")}</div>
+          </div>
         </div>
-        <div className="muted small">{[a.studio_name, a.city].filter(Boolean).join(" · ")}</div>
-        <div className="row small">
-          <Stars value={a.rating_avg} size={14} />
-          <strong>{Number(a.rating_avg).toFixed(1)}</strong>
-          <span className="muted">({a.review_count})</span>
-        </div>
-        <div className="tags">{(a.styles || []).map((s) => <span key={s} className="tag">{s}</span>)}</div>
       </div>
-      {a.price_from ? <div className="price">da €{a.price_from}</div> : null}
+      <div className="acard-body">
+        <div className="row between">
+          <span className="row muted small"><PinIcon size={15} />{[a.studio_name, a.city].filter(Boolean).join(" · ")}</span>
+          {a.price_from ? <strong className="small">da €{a.price_from}</strong> : null}
+        </div>
+        <div className="row small">
+          <Stars value={a.rating_avg} size={15} />
+          <strong>{Number(a.rating_avg).toFixed(1)}</strong>
+          <span className="muted">({a.review_count} recensioni)</span>
+        </div>
+      </div>
     </Link>
   );
 }

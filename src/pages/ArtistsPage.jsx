@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { searchArtists, getStyles } from "../lib/api";
 import ArtistCard from "../components/ArtistCard";
+import { useFavorites } from "../lib/favorites";
 
 export default function ArtistsPage() {
   const [params, setParams] = useSearchParams();
@@ -13,10 +14,13 @@ export default function ArtistsPage() {
     style: params.get("style") || "",
     maxPrice: Number(params.get("max")) || 0,
     walkIns: params.get("walkin") === "1",
+    fav: params.get("fav") === "1",
   };
   const [artists, setArtists] = useState(null);
   const [styles, setStyles] = useState([]);
   const [error, setError] = useState("");
+  const { favs } = useFavorites();
+  const list = f.fav && artists ? artists.filter((a) => favs.includes(a.id)) : artists;
 
   const setF = (key, value) => {
     const p = new URLSearchParams(params);
@@ -36,15 +40,13 @@ export default function ArtistsPage() {
 
   return (
     <>
-      <section className="hero">
-        <h1>Artisti</h1>
-        
-      </section>
+      <h1 className="display page-title">Artisti</h1>
 
       <div className="filters">
-        <input type="search" placeholder="Nome, studio o stile" value={f.text} onChange={(e) => setF("q", e.target.value)} />
+        <input type="search" placeholder="Cerca artista, studio o stile…" value={f.text} onChange={(e) => setF("q", e.target.value)} />
         <input type="search" placeholder="Città" value={f.city} onChange={(e) => setF("city", e.target.value)} />
         <div className="chips">
+          <button className={f.fav ? "chip on" : "chip"} onClick={() => setF("fav", f.fav ? "" : "1")}>♥ Preferiti</button>
           <button className={!f.style ? "chip on" : "chip"} onClick={() => setF("style", "")}>Tutti</button>
           {styles.map((s) => (
             <button key={s} className={f.style === s ? "chip on" : "chip"} onClick={() => setF("style", f.style === s ? "" : s)}>{s}</button>
@@ -66,9 +68,9 @@ export default function ArtistsPage() {
 
       {error && <p className="error">{error}</p>}
       {artists === null && !error && <p className="muted">Caricamento…</p>}
-      {artists?.length === 0 && <p className="muted">Nessun artista trovato con questi filtri.</p>}
+      {list?.length === 0 && <p className="muted">{f.fav ? "Non hai ancora preferiti: tocca il cuore su un artista." : "Nessun artista trovato con questi filtri."}</p>}
       <div className="list">
-        {artists?.map((a) => <ArtistCard key={a.id} artist={a} />)}
+        {list?.map((a) => <ArtistCard key={a.id} artist={a} />)}
       </div>
     </>
   );

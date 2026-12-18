@@ -1,16 +1,20 @@
 // Pagina profilo di un artista: info, portfolio, recensioni.
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { getArtistBySlug, getPhotos, getReviews } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import Avatar from "../components/Avatar";
 import Stars from "../components/Stars";
 import ReviewForm from "../components/ReviewForm";
 import ClaimBox from "../components/ClaimBox";
+import HeartButton from "../components/HeartButton";
+import { directionsUrl } from "../lib/links";
+import { BackIcon, PinIcon, VerifiedIcon, InstagramIcon, GlobeIcon, ShareIcon, NavIcon } from "../components/Icons";
 
 export default function ArtistPage() {
   const { slug } = useParams();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [artist, setArtist] = useState(undefined);
   const [photos, setPhotos] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -40,50 +44,57 @@ export default function ArtistPage() {
     else navigator.clipboard?.writeText(url);
   };
 
+  const directions = directionsUrl(a);
+
   return (
     <>
-      {a.cover_url && <img className="cover" src={a.cover_url} alt="" />}
-      <section className="profile-head">
-        <Avatar url={a.avatar_url} name={a.name} size={88} />
-        <div className="grow">
-          <h1 className="row">{a.name}{a.verified && <span className="badge" title="Profilo verificato">✓</span>}</h1>
-          <div className="muted">{[a.studio_name, a.city].filter(Boolean).join(" · ")}</div>
-          <div className="row">
-            <Stars value={a.rating_avg} />
-            <strong>{Number(a.rating_avg).toFixed(1)}</strong>
-            <span className="muted">({a.review_count} recensioni)</span>
-          </div>
-        </div>
-      </section>
-
-      <div className="tags">{(a.styles || []).map((s) => <Link key={s} to={`/artisti?style=${encodeURIComponent(s)}`} className="tag">{s}</Link>)}</div>
-      {a.bio && <p>{a.bio}</p>}
-
-      <div className="facts">
-        {a.price_from ? <div><span className="muted small">Prezzo da</span><strong>€{a.price_from}</strong></div> : null}
-        <div><span className="muted small">Walk-in</span><strong>{a.walk_ins ? "Sì" : "No"}</strong></div>
-        {a.languages?.length ? <div><span className="muted small">Lingue</span><strong>{a.languages.join(", ").toUpperCase()}</strong></div> : null}
+      <div className="p-cover">
+        {a.cover_url ? <img src={a.cover_url} alt="" /> : <div className="ph" />}
+        <button className="round-btn p-back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} aria-label="Indietro"><BackIcon /></button>
+        <HeartButton id={a.id} className="p-heart" />
       </div>
+      <div className="p-avatar"><Avatar url={a.avatar_url} name={a.name} size={96} /></div>
+
+      <h1 className="p-name">{a.name}{a.verified && <span title="Profilo verificato"><VerifiedIcon size={22} /></span>}</h1>
+      <div className="muted">{[a.instagram && `@${a.instagram}`, (a.styles || []).join(" · ")].filter(Boolean).join(" · ")}</div>
+      <div className="row muted small p-city"><PinIcon size={16} />{[a.studio_name, a.city].filter(Boolean).join(" · ")}</div>
+
+      <div className="stats">
+        <div><strong>{Number(a.rating_avg).toFixed(1)}</strong><span>Voto</span></div>
+        <div><strong>{a.review_count}</strong><span>Recensioni</span></div>
+        <div><strong>{a.price_from ? `€${a.price_from}` : "–"}</strong><span>Prezzo da</span></div>
+      </div>
+
+      <div className="tags">
+        {(a.styles || []).map((s) => <Link key={s} to={`/artisti?style=${encodeURIComponent(s)}`} className="tag">{s}</Link>)}
+        {a.walk_ins && <span className="tag">Walk-in</span>}
+        {a.languages?.length ? <span className="tag">{a.languages.join(" / ").toUpperCase()}</span> : null}
+      </div>
+      {a.bio && <p className="serif bio">{a.bio}</p>}
 
       <div className="row actions">
-        {a.instagram && <a className="btn" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer">Instagram</a>}
-        <button className="btn btn-ghost" onClick={share}>Condividi</button>
+        {a.instagram
+          ? <a className="btn grow center" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer"><InstagramIcon size={18} /> Contatta su Instagram</a>
+          : null}
+        {a.website && <a className="square-btn" href={a.website} target="_blank" rel="noreferrer" aria-label="Sito web"><GlobeIcon /></a>}
+        <button className="square-btn" onClick={share} aria-label="Condividi"><ShareIcon /></button>
       </div>
+      {directions && <a className="btn btn-ghost btn-block" href={directions} target="_blank" rel="noreferrer"><NavIcon size={18} /> Come arrivare</a>}
 
       {photos.length > 0 && (
         <>
-          <h2>Lavori</h2>
+          <h2 className="section">Portfolio</h2>
           <div className="grid">
             {photos.map((p) => <img key={p.id} src={p.url} alt={p.caption || ""} onClick={() => setZoom(p.url)} />)}
           </div>
         </>
       )}
 
-      <h2>Recensioni</h2>
+      <h2 className="section">Recensioni</h2>
       {!isOwner && <ReviewForm artist={a} existing={myReview} onSaved={load} />}
       {reviews.length === 0 && <p className="muted">Ancora nessuna recensione. Scrivi la prima!</p>}
       {reviews.map((r) => (
-        <article key={r.id} className="review">
+        <article key={r.id} className="card review">
           <div className="row">
             <strong>{r.profiles?.full_name || "Utente"}</strong>
             <Stars value={r.rating} size={13} />
