@@ -1,0 +1,75 @@
+/* Stile bianco/nero di The Lighthouse */
+:root {
+  --bg: #f5f3ee; --bg2: #eceae3; --card: #fff; --line: #d9d5cc;
+  --ink: #161514; --mute: #6f6a61; --danger: #b5462f;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+h1 { font-size: 1.6rem; margin: .2em 0; letter-spacing: -.02em; }
+h2 { font-size: 1.15rem; margin: 1.6em 0 .6em; text-transform: uppercase; letter-spacing: .06em; }
+img { display: block; max-width: 100%; }
+
+.container { max-width: 720px; margin: 0 auto; padding: 16px 16px 64px; }
+.header { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; background: var(--ink); color: var(--bg); }
+.logo { font-weight: 900; letter-spacing: .14em; text-decoration: none; }
+.demo-bar { background: var(--bg2); text-align: center; font-size: .8rem; padding: 6px; color: var(--mute); }
+
+.muted { color: var(--mute); }
+.small { font-size: .85rem; }
+.error { color: var(--danger); }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+
+.btn { display: inline-block; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 999px;
+  padding: 10px 18px; font-weight: 700; font-size: .95rem; text-decoration: none; cursor: pointer; }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn:disabled { opacity: .5; }
+.link-btn { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0; }
+.danger { color: var(--danger); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.hero { padding: 18px 0 8px; }
+.hero h1 { font-size: 2rem; }
+
+.filters { display: grid; gap: 10px; margin: 10px 0 18px; }
+input, select, textarea { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+select { width: auto; }
+.check { display: flex; align-items: center; gap: 6px; }
+.check input { width: auto; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.chip { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .85rem; cursor: pointer; }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.list { display: grid; gap: 10px; }
+.artist-card { display: flex; gap: 12px; align-items: flex-start; text-decoration: none; }
+.price { font-weight: 700; white-space: nowrap; font-size: .9rem; }
+.avatar { border-radius: 50%; object-fit: cover; flex: none; }
+.avatar-empty { display: grid; place-items: center; background: var(--ink); color: var(--bg); font-weight: 800; }
+.badge { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 11px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tag { background: var(--bg2); border-radius: 6px; padding: 3px 8px; font-size: .78rem; text-decoration: none; }
+
+.stars { letter-spacing: 1px; line-height: 1; }
+.star { color: var(--line); }
+.star.on { color: var(--ink); }
+.stars [role="button"] { cursor: pointer; padding: 0 2px; }
+
+.cover { max-width: none; width: calc(100% + 32px); margin: -16px -16px 0; height: 160px; object-fit: cover; }
+.profile-head { display: flex; gap: 14px; align-items: center; margin: 14px 0 6px; }
+.facts { display: flex; gap: 10px; margin: 14px 0; }
+.facts > div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 2px; }
+.actions { margin: 6px 0; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.grid img { aspect-ratio: 1; object-fit: cover; width: 100%; border-radius: 6px; cursor: zoom-in; }
+.review { border-top: 1px solid var(--line); padding: 12px 0; }
+.review p { margin: 6px 0; }
+.review-photo { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; cursor: zoom-in; }
+.form { display: grid; gap: 10px; margin-bottom: 14px; }
+.claim { margin-top: 28px; }
+.auth { max-width: 400px; margin: 24px auto; }
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.lightbox img { max-height: 90vh; border-radius: 8px; }
