@@ -239,3 +239,31 @@ select { width: auto; }
 .stat { display: grid; gap: 4px; text-align: center; padding: 14px 8px; }
 .stat strong { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; }
 .stat span:not(.tiny) { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+
+/* Recensioni affidabili */
+.review-badges { margin-top: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; font-weight: 600; letter-spacing: .04em;
+  padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--on-ink); }
+.review-photos { display: flex; gap: 8px; margin-top: 10px; }
+.review-photos figure { margin: 0; position: relative; }
+.review-photos img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; cursor: zoom-in; display: block; }
+.review-photos figcaption { position: absolute; left: 6px; bottom: 6px; font-size: .65rem; letter-spacing: .08em; text-transform: uppercase;
+  background: rgba(0,0,0,.65); color: #fff; padding: 2px 8px; border-radius: 999px; }
+.artist-reply { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--ink); background: var(--bg); border-radius: 0 10px 10px 0; }
+.artist-reply p { margin: 4px 0 0; color: var(--ink); }
+.label-sm { font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.review-actions { margin-top: 8px; gap: 14px; }
+.review .form { margin: 10px 0 0; }
+.review.is-hidden { opacity: .6; }
+.reasons { margin: 6px 0 10px; padding-left: 18px; }
+
+/* Preventivi */
+.quote-form { margin: 12px 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quote { display: grid; gap: 6px; margin: 10px 0; }
+.quote p { margin: 0; }
+.quote-new { border-left: 4px solid var(--ink); }
+.quote-declined { opacity: .7; }
+.my-quotes { margin-top: 8px; }
+.stat-grid .stat:last-child:nth-child(odd) { grid-column: span 2; }
+.tag.tiny { text-transform: none; }

@@ -74,10 +74,11 @@ export async function getReviews(artistId) {
 }
 
 // Salva (o aggiorna) la recensione dell'utente per questo artista.
-export async function saveReview({ artistId, userId, rating, comment, photoUrl }) {
+export async function saveReview({ artistId, userId, rating, comment, photoUrl, healedPhotoUrl, tattooMonth }) {
   if (isDemo) throw demoError();
   const { error } = await supabase.from("reviews").upsert(
-    { artist_id: artistId, user_id: userId, rating, comment: comment || null, photo_url: photoUrl || null },
+    { artist_id: artistId, user_id: userId, rating, comment: comment || null, photo_url: photoUrl || null,
+      healed_photo_url: healedPhotoUrl || null, tattoo_month: tattooMonth || null },
     { onConflict: "artist_id,user_id" }
   );
   if (error) throw error;
@@ -205,7 +206,7 @@ export async function submitArtist(fields, userId) {
   return data;
 }
 
-// Conta una visita o un clic sul profilo (view, instagram, website, directions).
+// Conta una visita o un clic sul profilo (view, instagram, website, directions, quote).
 // Le visite si contano una volta per sessione; il proprietario non conta sé stesso.
 export function trackEvent(artistId, kind) {
   if (isDemo) return;
@@ -236,5 +237,79 @@ export async function adminListArtists() {
 export async function setArtistStatus(id, status) {
   if (isDemo) throw demoError();
   const { error } = await supabase.from("artists").update({ status }).eq("id", id);
+  if (error) throw error;
+}
+
+/* ---------- RECENSIONI: risposta dell'artista e segnalazioni ---------- */
+export async function replyToReview(reviewId, reply) {
+  if (isDemo) throw demoError();
+  const { error } = await supabase.rpc("reply_to_review", { p_review: reviewId, p_reply: reply || "" });
+  if (error) throw error;
+}
+
+export async function reportReview({ reviewId, userId, reason }) {
+  if (isDemo) throw demoError();
+  const { error } = await supabase.from("review_reports").insert({ review_id: reviewId, user_id: userId, reason });
+  if (error) {
+    if (error.code === "23505") throw fail("alreadyReported", "You already reported this review.");
+    throw error;
+  }
+}
+
+// Admin: segnalazioni aperte, con la recensione.
+export async function getReports() {
+  if (isDemo) return [];
+  const { data, error } = await supabase.from("review_reports")
+    .select("*, reviews(id, rating, comment, photo_url, hidden, artists(name, slug), profiles(full_name))")
+    .eq("status", "open").order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+// Admin: nascondi (o rimetti) una recensione e chiudi le sue segnalazioni.
+export async function moderateReview(reviewId, hide) {
+  if (isDemo) throw demoError();
+  const { error } = await supabase.from("reviews").update({ hidden: hide }).eq("id", reviewId);
+  if (error) throw error;
+  const r2 = await supabase.from("review_reports").update({ status: "closed" }).eq("review_id", reviewId);
+  if (r2.error) throw r2.error;
+}
+
+/* ---------- PREVENTIVI ---------- */
+// fields = { idea, placement, size, budget, timing, contact, reference_url }
+export async function requestQuote(artistId, userId, fields) {
+  if (isDemo) throw demoError();
+  const { error } = await supabase.from("quote_requests").insert({ ...fields, artist_id: artistId, user_id: userId });
+  if (error) throw error;
+  trackEvent(artistId, "quote");
+}
+
+// Le richieste che ho mandato io (cliente).
+export async function getMyQuotes(userId) {
+  if (isDemo || !userId) return [];
+  const { data, error } = await supabase.from("quote_requests")
+    .select("*, artists(name, slug, avatar_url)").eq("user_id", userId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+// Le richieste arrivate a uno studio (artista).
+export async function getStudioQuotes(artistId) {
+  if (isDemo) return [];
+  const { data, error } = await supabase.from("quote_requests")
+    .select("*, profiles(full_name)").eq("artist_id", artistId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function answerQuote(id, status, reply) {
+  if (isDemo) throw demoError();
+  const { error } = await supabase.rpc("answer_quote", { p_quote: id, p_status: status, p_reply: reply || "" });
+  if (error) throw error;
+}
+
+export async function deleteQuote(id) {
+  if (isDemo) throw demoError();
+  const { error } = await supabase.from("quote_requests").delete().eq("id", id);
   if (error) throw error;
 }

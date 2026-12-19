@@ -14,6 +14,8 @@ Play Store con lo stesso codice.
 - **Preferiti** (cuore), **Mappa** degli artisti, **Merch** (link al negozio), **Impostazioni** con modalità scura.
 - **Admin** (`/admin`): aggiungi/modifica/elimina artisti con foto e coordinate, approva i nuovi studi e le rivendicazioni.
 - **Iscriviti come artista** (`/join`): un tatuatore loggato propone il suo studio; resta nascosto finché l'admin non lo approva.
+- **Recensioni affidabili**: foto appena fatto + da guarito, mese del tatuaggio, risposta pubblica dell'artista, "Segnala" (l'admin nasconde o lascia).
+- **Chiedi un preventivo** (profilo artista): il cliente descrive l'idea; l'artista risponde da Il mio studio, il cliente legge la risposta in Account.
 - **Il mio studio** (`/studio`): il tatuatore vede visite e clic (Instagram, sito, indicazioni) e modifica profilo e foto.
 - Tutto è visibile **senza login**; il login serve solo per scrivere.
 - Senza Supabase collegato parte in **modalità demo** con 3 artisti di esempio.
@@ -24,6 +26,7 @@ Play Store con lo stesso codice.
 
 Aggiornamenti, da eseguire una volta ciascuno, in ordine, nello stesso modo:
 - `supabase/002_artist_signup.sql`: iscrizione dei tatuatori e statistiche. Non cancella dati.
+- `supabase/003_reviews_quotes.sql`: recensioni affidabili (foto da guarito, risposta dell'artista, segnalazioni) e richieste di preventivo. Non cancella dati.
 
 ## Lingue
 L'app è in **inglese** (principale) e **italiano**. Si cambia dal pulsante EN/IT in alto o dalle Impostazioni.

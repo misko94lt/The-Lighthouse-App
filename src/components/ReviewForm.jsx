@@ -14,6 +14,8 @@ export default function ReviewForm({ artist, existing, onSaved }) {
   const [rating, setRating] = useState(existing?.rating || 0);
   const [comment, setComment] = useState(existing?.comment || "");
   const [file, setFile] = useState(null);
+  const [healed, setHealed] = useState(null);
+  const [month, setMonth] = useState(existing?.tattoo_month || "");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -27,7 +29,8 @@ export default function ReviewForm({ artist, existing, onSaved }) {
     setBusy(true); setMsg("");
     try {
       const photoUrl = file ? await uploadImage(file, user.id) : existing?.photo_url;
-      await saveReview({ artistId: artist.id, userId: user.id, rating, comment: comment.trim(), photoUrl });
+      const healedPhotoUrl = healed ? await uploadImage(healed, user.id) : existing?.healed_photo_url;
+      await saveReview({ artistId: artist.id, userId: user.id, rating, comment: comment.trim(), photoUrl, healedPhotoUrl, tattooMonth: month });
       setOpen(false);
       onSaved();
     } catch (err) { setMsg(tErr(err)); }
@@ -46,6 +49,12 @@ export default function ReviewForm({ artist, existing, onSaved }) {
         value={comment} onChange={(e) => setComment(e.target.value)} />
       <label className="small">{t("reviewPhoto")}
         <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0] || null)} />
+      </label>
+      <label className="small">{t("healedPhoto")}
+        <input type="file" accept="image/*" onChange={(e) => setHealed(e.target.files[0] || null)} />
+      </label>
+      <label className="small">{t("tattooMonth")}
+        <input type="month" value={month} max={new Date().toISOString().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} />
       </label>
       {msg && <p className="error">{msg}</p>}
       <div className="row">
