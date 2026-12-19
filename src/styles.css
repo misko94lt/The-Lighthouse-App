@@ -187,6 +187,7 @@ select { width: auto; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
 .seg button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 11px; font: inherit; font-weight: 600; cursor: pointer; }
 .seg button.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.admin-form .section { margin-top: 0; }
 .admin-form label { display: grid; gap: 4px; font-size: .9rem; font-weight: 500; }
 .admin-form label.check { display: flex; }
 .admin-form input[type="file"] { border-radius: 12px; font-size: .85rem; }
@@ -221,3 +222,20 @@ select { width: auto; }
   font: inherit; font-size: .75rem; font-weight: 700; letter-spacing: .08em; padding: 6px 10px; cursor: pointer; }
 .header .logo-text { font-size: 1.2rem !important; }
 @media (max-width: 360px) { .header .logo-text { display: none; } }
+
+/* Iscrizione tatuatori e "Il mio studio" */
+.join-cta { margin: 28px 0 8px; display: grid; gap: 10px; justify-items: start; }
+.join-cta .section { margin: 0; }
+.join-cta p { margin: 0; }
+.notice { border-left: 4px solid var(--ink); }
+.studio { display: grid; gap: 12px; margin: 18px 0 32px; }
+.studio-name { font-family: var(--display); font-weight: 400; font-size: 1.6rem; letter-spacing: .03em; }
+.studio .label { margin: 10px 0 0; }
+.status-banner { margin: 0; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: .92rem; }
+.status-banner.pending { border-color: #c9a227; background: color-mix(in srgb, #c9a227 14%, var(--card)); }
+.status-banner.rejected { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--card)); }
+.status-banner.approved { border-color: #3f8a55; background: color-mix(in srgb, #3f8a55 12%, var(--card)); }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat { display: grid; gap: 4px; text-align: center; padding: 14px 8px; }
+.stat strong { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; }
+.stat span:not(.tiny) { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }

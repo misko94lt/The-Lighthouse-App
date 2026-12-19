@@ -14,7 +14,7 @@ export async function searchArtists(f = {}) {
   if (isDemo) {
     list = demoArtists;
   } else {
-    let q = supabase.from("artists").select("*");
+    let q = supabase.from("artists").select("*").eq("status", "approved");
     if (f.city) q = q.ilike("city", `%${f.city}%`);
     if (f.style) q = q.contains("styles", [f.style]);
     if (f.maxPrice) q = q.lte("price_from", f.maxPrice);
@@ -57,7 +57,7 @@ export async function getPhotos(artistId) {
 
 // Stili presenti nel database, per il filtro.
 export async function getStyles() {
-  const list = isDemo ? demoArtists : (await supabase.from("artists").select("styles")).data || [];
+  const list = isDemo ? demoArtists : (await supabase.from("artists").select("styles").eq("status", "approved")).data || [];
   return [...new Set(list.flatMap((a) => a.styles || []))].sort();
 }
 
@@ -177,10 +177,64 @@ export async function getFeed({ style = "", page = 0 } = {}) {
   let q = supabase
     .from("artist_photos")
     .select("id, url, caption, created_at, artists!inner(id, name, slug, styles, city, avatar_url, verified)");
+  q = q.eq("artists.status", "approved");
   if (style) q = q.contains("artists.styles", [style]);
   const { data, error } = await q
     .order("created_at", { ascending: false })
     .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
   if (error) throw error;
   return data;
+}
+
+/* ---------- STUDIO DEL TATUATORE ---------- */
+// Gli studi di cui sono proprietario (anche se ancora in attesa di approvazione).
+export async function getMyArtists(userId) {
+  if (isDemo || !userId) return [];
+  const { data, error } = await supabase.from("artists").select("*").eq("owner_id", userId).order("created_at");
+  if (error) throw error;
+  return data;
+}
+
+// Il tatuatore propone il suo studio: nasce "in attesa", l'admin lo approva.
+export async function submitArtist(fields, userId) {
+  if (isDemo) throw demoError();
+  const { data, error } = await supabase.from("artists")
+    .insert({ ...fields, owner_id: userId, status: "pending", verified: false })
+    .select().single();
+  if (error) throw error;
+  return data;
+}
+
+// Conta una visita o un clic sul profilo (view, instagram, website, directions).
+// Le visite si contano una volta per sessione; il proprietario non conta sé stesso.
+export function trackEvent(artistId, kind) {
+  if (isDemo) return;
+  if (kind === "view") {
+    const k = `lh_viewed_${artistId}`;
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, "1");
+  }
+  supabase.from("artist_events").insert({ artist_id: artistId, kind }).then(() => {}, () => {});
+}
+
+// Numeri dello studio: { view: { last30, total }, instagram: {...}, ... }
+export async function getArtistStats(artistId) {
+  if (isDemo) return {};
+  const { data, error } = await supabase.rpc("artist_stats", { p_artist: artistId });
+  if (error) throw error;
+  return Object.fromEntries(data.map((r) => [r.kind, { last30: Number(r.last30), total: Number(r.total) }]));
+}
+
+/* ---------- ADMIN: tutti gli studi, anche in attesa ---------- */
+export async function adminListArtists() {
+  if (isDemo) return demoArtists;
+  const { data, error } = await supabase.from("artists").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function setArtistStatus(id, status) {
+  if (isDemo) throw demoError();
+  const { error } = await supabase.from("artists").update({ status }).eq("id", id);
+  if (error) throw error;
 }

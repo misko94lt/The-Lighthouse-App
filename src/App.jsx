@@ -13,6 +13,8 @@ import MerchPage from "./pages/MerchPage";
 import SettingsPage from "./pages/SettingsPage";
 import AdminPage from "./pages/AdminPage";
 import InspirationPage from "./pages/InspirationPage";
+import JoinPage from "./pages/JoinPage";
+import StudioPage from "./pages/StudioPage";
 import { isDemo } from "./lib/supabase";
 import { useT } from "./lib/i18n";
 
@@ -38,6 +40,8 @@ export default function App() {
           <Route path="/mappa" element={<MapPage />} />
           <Route path="/merch" element={<MerchPage />} />
           <Route path="/impostazioni" element={<SettingsPage />} />
+          <Route path="/join" element={<JoinPage />} />
+          <Route path="/studio" element={<StudioPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/a/:slug" element={<ArtistPage />} />
