@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { isDemo } from "../lib/supabase";
-import { adminListArtists, deleteArtist, getClaims, setClaimStatus, setArtistStatus } from "../lib/api";
+import { adminListArtists, deleteArtist, getClaims, setClaimStatus, setArtistStatus, getReports, moderateReview } from "../lib/api";
 import ArtistForm from "../components/ArtistForm";
 import Avatar from "../components/Avatar";
 import { useT } from "../lib/i18n";
@@ -17,12 +17,14 @@ export default function AdminPage() {
   const [tab, setTab] = useState("artists");
   const [artists, setArtists] = useState(null);
   const [claims, setClaims] = useState(null);
+  const [reports, setReports] = useState([]);
   const [editing, setEditing] = useState(null); // null = lista, {} = nuovo, artista = modifica
   const [msg, setMsg] = useState("");
 
   const load = () => {
     adminListArtists().then(setArtists).catch((e) => setMsg(tErr(e)));
     getClaims().then(setClaims).catch((e) => setMsg(tErr(e)));
+    getReports().then(setReports).catch(() => setReports([]));
   };
   useEffect(() => { if (isAdmin) load(); }, [isAdmin]);
 
@@ -46,8 +48,16 @@ export default function AdminPage() {
   const decideArtist = async (a, status) => {
     try { await setArtistStatus(a.id, status); load(); } catch (e) { setMsg(tErr(e)); }
   };
+  const moderate = async (reviewId, hide) => {
+    try { await moderateReview(reviewId, hide); load(); } catch (e) { setMsg(tErr(e)); }
+  };
   const newStudios = artists?.filter((a) => a.status === "pending") || [];
-  const pending = (claims?.filter((c) => c.status === "pending").length || 0) + newStudios.length;
+  // Segnalazioni raggruppate per recensione.
+  const reported = Object.values(reports.reduce((acc, rp) => {
+    (acc[rp.review_id] ||= { review: rp.reviews, id: rp.review_id, reasons: [] }).reasons.push(rp.reason);
+    return acc;
+  }, {}));
+  const pending = (claims?.filter((c) => c.status === "pending").length || 0) + newStudios.length + reported.length;
 
   return (
     <>
@@ -96,8 +106,23 @@ export default function AdminPage() {
               </div>
             </div>
           ))}
-          {newStudios.length > 0 && <h3 className="label">{t("profileClaims")}</h3>}
-          {claims?.length === 0 && newStudios.length === 0 && <p className="muted">{t("noRequests")}</p>}
+          {reported.length > 0 && <h3 className="label">{t("reportedReviews")}</h3>}
+          {reported.map((g) => (
+            <div key={g.id} className="card">
+              <div className="row between">
+                <strong>{g.review?.profiles?.full_name || t("user")} → <Link to={`/a/${g.review?.artists?.slug}`}>{g.review?.artists?.name}</Link></strong>
+                <span className="tag tiny">{t("reportsN", { n: g.reasons.length })}</span>
+              </div>
+              <p className="serif">{"★".repeat(g.review?.rating || 0)} {g.review?.comment ? `"${g.review.comment}"` : ""}</p>
+              <ul className="small muted reasons">{g.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+              <div className="row">
+                <button className="btn" onClick={() => moderate(g.id, true)}>{t("hideReview")}</button>
+                <button className="btn btn-ghost" onClick={() => moderate(g.id, false)}>{t("keepReview")}</button>
+              </div>
+            </div>
+          ))}
+          {(newStudios.length > 0 || reported.length > 0) && <h3 className="label">{t("profileClaims")}</h3>}
+          {claims?.length === 0 && newStudios.length === 0 && reported.length === 0 && <p className="muted">{t("noRequests")}</p>}
           {claims?.map((c) => (
             <div key={c.id} className="card">
               <div className="row between">

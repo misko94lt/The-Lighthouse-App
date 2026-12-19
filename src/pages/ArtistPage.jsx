@@ -4,7 +4,8 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { getArtistBySlug, getPhotos, getReviews, trackEvent } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import Avatar from "../components/Avatar";
-import Stars from "../components/Stars";
+import ReviewItem from "../components/ReviewItem";
+import QuoteForm from "../components/QuoteForm";
 import ReviewForm from "../components/ReviewForm";
 import ClaimBox from "../components/ClaimBox";
 import HeartButton from "../components/HeartButton";
@@ -16,7 +17,7 @@ export default function ArtistPage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { t, locale } = useT();
+  const { t } = useT();
   const [artist, setArtist] = useState(undefined);
   const [photos, setPhotos] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -82,6 +83,7 @@ export default function ArtistPage() {
         {a.website && <a className="square-btn" href={a.website} target="_blank" rel="noreferrer" onClick={() => trackEvent(a.id, "website")} aria-label={t("website")}><GlobeIcon /></a>}
         <button className="square-btn" onClick={share} aria-label={t("share")}><ShareIcon /></button>
       </div>
+      {!isOwner && a.owner_id && <QuoteForm artist={a} />}
       {directions && <a className="btn btn-ghost btn-block" href={directions} target="_blank" rel="noreferrer" onClick={() => trackEvent(a.id, "directions")}><NavIcon size={18} /> {t("directions")}</a>}
 
       {photos.length > 0 && (
@@ -96,17 +98,7 @@ export default function ArtistPage() {
       <h2 className="section">{t("reviews")}</h2>
       {!isOwner && <ReviewForm artist={a} existing={myReview} onSaved={load} />}
       {reviews.length === 0 && <p className="muted">{t("noReviews")}</p>}
-      {reviews.map((r) => (
-        <article key={r.id} className="card review">
-          <div className="row">
-            <strong>{r.profiles?.full_name || t("user")}</strong>
-            <Stars value={r.rating} size={13} />
-            <span className="muted small">{new Date(r.created_at).toLocaleDateString(locale)}</span>
-          </div>
-          {r.comment && <p>{r.comment}</p>}
-          {r.photo_url && <img className="review-photo" src={r.photo_url} alt={t("tattooPhoto")} onClick={() => setZoom(r.photo_url)} />}
-        </article>
-      ))}
+      {reviews.map((r) => <ReviewItem key={r.id} review={r} isOwner={isOwner} onChanged={load} onZoom={setZoom} />)}
 
       {!a.owner_id && <ClaimBox artist={a} />}
 
