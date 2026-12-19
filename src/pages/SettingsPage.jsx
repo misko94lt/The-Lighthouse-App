@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { useTheme } from "../lib/theme";
 import { useAuth } from "../lib/auth";
+import { useT, LANGS } from "../lib/i18n";
 import Logo from "../components/Logo";
 import { INSTAGRAM_URL, STORE_URL, COOKIE_URL, PRIVACY_URL, CONTACT_URL } from "../lib/links";
 
@@ -20,31 +21,39 @@ const Row = ({ href, to, children }) =>
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { isAdmin } = useAuth();
+  const { t, lang, setLang } = useT();
   return (
     <>
-      <h1 className="display page-title">Impostazioni</h1>
-      <p className="serif muted sub">Preferenze e privacy</p>
+      <h1 className="display page-title">{t("settings")}</h1>
+      <p className="serif muted sub">{t("settingsSub")}</p>
 
-      <h3 className="label">Aspetto</h3>
-      <Toggle label="Modalità scura" hint="Passa al tema nero inchiostro" on={theme === "dark"} onChange={(v) => setTheme(v ? "dark" : "light")} />
+      <h3 className="label">{t("language")}</h3>
+      <div className="seg">
+        {Object.entries(LANGS).map(([k, label]) => (
+          <button key={k} className={lang === k ? "on" : ""} onClick={() => setLang(k)}>{label}</button>
+        ))}
+      </div>
 
-      <h3 className="label">Il tuo account</h3>
-      <Row to="/account">Accesso e profilo</Row>
-      <Row to="/artisti?fav=1">I tuoi preferiti</Row>
-      {isAdmin && <Row to="/admin">Pannello Admin</Row>}
+      <h3 className="label">{t("appearance")}</h3>
+      <Toggle label={t("darkMode")} hint={t("darkHint")} on={theme === "dark"} onChange={(v) => setTheme(v ? "dark" : "light")} />
 
-      <h3 className="label">Seguici</h3>
+      <h3 className="label">{t("yourAccountH")}</h3>
+      <Row to="/account">{t("loginProfile")}</Row>
+      <Row to="/artisti?fav=1">{t("yourFavs")}</Row>
+      {isAdmin && <Row to="/admin">{t("adminPanel")}</Row>}
+
+      <h3 className="label">{t("followUs")}</h3>
       <Row href={INSTAGRAM_URL}>Instagram @_thelighthousee</Row>
-      <Row href={STORE_URL}>Visita il negozio</Row>
+      <Row href={STORE_URL}>{t("visitStore")}</Row>
 
-      <h3 className="label">Info</h3>
+      <h3 className="label">{t("about")}</h3>
       <Row href={COOKIE_URL}>Cookie Policy</Row>
       <Row href={PRIVACY_URL}>Privacy Policy</Row>
-      <Row href={CONTACT_URL}>Contattaci</Row>
+      <Row href={CONTACT_URL}>{t("contactUs")}</Row>
 
       <div className="center settings-foot">
         <Logo height={56} />
-        <p className="muted small">v0.2 · Fatta per chi ama l'inchiostro</p>
+        <p className="muted small">v0.3 · {t("madeFor")}</p>
       </div>
     </>
   );

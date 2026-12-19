@@ -6,8 +6,10 @@ import { communityPages } from "../lib/links";
 import ArtistCard from "../components/ArtistCard";
 import Footer from "../components/Footer";
 import { InstagramIcon } from "../components/Icons";
+import { useT } from "../lib/i18n";
 
 export default function HomePage() {
+  const { t } = useT();
   const [top, setTop] = useState(null);
   const [styles, setStyles] = useState([]);
 
@@ -19,43 +21,43 @@ export default function HomePage() {
   return (
     <>
       <section className="home-hero">
-        <div className="kicker">✦ ✦ ✦ &nbsp;Tatuatori recensiti dalla community</div>
-        <h1 className="display">Trova il tuo<br />prossimo tattoo</h1>
-        <p className="serif">Scopri, recensisci e scegli i migliori tatuatori: la community di The Lighthouse.</p>
-        <Link to="/artisti" className="btn btn-light">Esplora gli artisti</Link>
+        <div className="kicker">✦ ✦ ✦ &nbsp;{t("heroKicker")}</div>
+        <h1 className="display">{t("heroTitle1")}<br />{t("heroTitle2")}</h1>
+        <p className="serif">{t("heroText")}</p>
+        <Link to="/artisti" className="btn btn-light">{t("heroCta")}</Link>
       </section>
 
       {styles.length > 0 && (
         <>
-          <h2 className="section">Lasciati ispirare</h2>
-          <p className="serif muted sub">Sfoglia i lavori per stile</p>
+          <h2 className="section">{t("inspoTitle")}</h2>
+          <p className="serif muted sub">{t("inspoSub")}</p>
           <div className="chips">
-            <Link to="/ispirazione" className="chip on">Tutti</Link>
+            <Link to="/ispirazione" className="chip on">{t("all")}</Link>
             {styles.map((s) => <Link key={s} to={`/ispirazione?style=${encodeURIComponent(s)}`} className="chip">{s}</Link>)}
           </div>
         </>
       )}
 
-      <h2 className="section">I più votati</h2>
-      <p className="serif muted sub">Gli artisti di cui parlano tutti</p>
-      {top === null && <p className="muted">Caricamento…</p>}
-      {top?.length === 0 && <p className="muted">Ancora nessun artista.</p>}
+      <h2 className="section">{t("topTitle")}</h2>
+      <p className="serif muted sub">{t("topSub")}</p>
+      {top === null && <p className="muted">{t("loading")}</p>}
+      {top?.length === 0 && <p className="muted">{t("noArtistsYet")}</p>}
       <div className="list">{top?.map((a) => <ArtistCard key={a.id} artist={a} />)}</div>
 
       <section className="manifesto">
         <div className="sparkles">✦ ✦ ✦</div>
-        <p className="serif">Non siamo solo un elenco. The Lighthouse è un movimento che unisce chi ama l'inchiostro agli artisti e alla cultura dietro ogni pezzo.</p>
-        <Link to="/merch" className="btn btn-ghost">Scopri il merch</Link>
+        <p className="serif">{t("manifesto")}</p>
+        <Link to="/merch" className="btn btn-ghost">{t("shopMerch")}</Link>
       </section>
 
-      <h2 className="section">Dalla community</h2>
-      <p className="serif muted sub">Oltre 2 milioni di persone ispirate dal tatuaggio e dalla cultura street</p>
+      <h2 className="section">{t("communityTitle")}</h2>
+      <p className="serif muted sub">{t("communitySub")}</p>
       <div className="ig-grid">
         {communityPages.map((p) => (
           <a key={p.handle} href={p.url} target="_blank" rel="noreferrer" className="card ig-card">
             <InstagramIcon size={26} />
             <strong>@{p.handle}</strong>
-            <span className="muted tiny">Visita →</span>
+            <span className="muted tiny">{t("visit")}</span>
           </a>
         ))}
       </div>

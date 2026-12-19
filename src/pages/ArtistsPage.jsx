@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { searchArtists, getStyles } from "../lib/api";
 import ArtistCard from "../components/ArtistCard";
 import { useFavorites } from "../lib/favorites";
+import { useT } from "../lib/i18n";
 
 export default function ArtistsPage() {
   const [params, setParams] = useSearchParams();
@@ -20,6 +21,7 @@ export default function ArtistsPage() {
   const [styles, setStyles] = useState([]);
   const [error, setError] = useState("");
   const { favs } = useFavorites();
+  const { t, tErr } = useT();
   const list = f.fav && artists ? artists.filter((a) => favs.includes(a.id)) : artists;
 
   const setF = (key, value) => {
@@ -32,7 +34,7 @@ export default function ArtistsPage() {
 
   useEffect(() => {
     const t = setTimeout(() => {
-      searchArtists(f).then(setArtists).catch((e) => setError(e.message));
+      searchArtists(f).then(setArtists).catch((e) => setError(tErr(e)));
     }, 250); // aspetta che finisci di scrivere
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -40,35 +42,35 @@ export default function ArtistsPage() {
 
   return (
     <>
-      <h1 className="display page-title">Artisti</h1>
+      <h1 className="display page-title">{t("artistsTitle")}</h1>
 
       <div className="filters">
-        <input type="search" placeholder="Cerca artista, studio o stile…" value={f.text} onChange={(e) => setF("q", e.target.value)} />
-        <input type="search" placeholder="Città" value={f.city} onChange={(e) => setF("city", e.target.value)} />
+        <input type="search" placeholder={t("searchPh")} value={f.text} onChange={(e) => setF("q", e.target.value)} />
+        <input type="search" placeholder={t("cityPh")} value={f.city} onChange={(e) => setF("city", e.target.value)} />
         <div className="chips">
-          <button className={f.fav ? "chip on" : "chip"} onClick={() => setF("fav", f.fav ? "" : "1")}>♥ Preferiti</button>
-          <button className={!f.style ? "chip on" : "chip"} onClick={() => setF("style", "")}>Tutti</button>
+          <button className={f.fav ? "chip on" : "chip"} onClick={() => setF("fav", f.fav ? "" : "1")}>{t("favorites")}</button>
+          <button className={!f.style ? "chip on" : "chip"} onClick={() => setF("style", "")}>{t("all")}</button>
           {styles.map((s) => (
             <button key={s} className={f.style === s ? "chip on" : "chip"} onClick={() => setF("style", f.style === s ? "" : s)}>{s}</button>
           ))}
         </div>
         <div className="row">
           <select value={f.maxPrice || ""} onChange={(e) => setF("max", e.target.value)}>
-            <option value="">Qualsiasi prezzo</option>
-            <option value="100">Fino a €100</option>
-            <option value="150">Fino a €150</option>
-            <option value="200">Fino a €200</option>
+            <option value="">{t("anyPrice")}</option>
+            <option value="100">{t("upTo", { n: 100 })}</option>
+            <option value="150">{t("upTo", { n: 150 })}</option>
+            <option value="200">{t("upTo", { n: 200 })}</option>
           </select>
           <label className="check">
             <input type="checkbox" checked={f.walkIns} onChange={(e) => setF("walkin", e.target.checked ? "1" : "")} />
-            Walk-in
+            {t("walkIn")}
           </label>
         </div>
       </div>
 
       {error && <p className="error">{error}</p>}
-      {artists === null && !error && <p className="muted">Caricamento…</p>}
-      {list?.length === 0 && <p className="muted">{f.fav ? "Non hai ancora preferiti: tocca il cuore su un artista." : "Nessun artista trovato con questi filtri."}</p>}
+      {artists === null && !error && <p className="muted">{t("loading")}</p>}
+      {list?.length === 0 && <p className="muted">{f.fav ? t("noFavs") : t("noResults")}</p>}
       <div className="list">
         {list?.map((a) => <ArtistCard key={a.id} artist={a} />)}
       </div>

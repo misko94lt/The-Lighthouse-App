@@ -20,6 +20,11 @@ Play Store con lo stesso codice.
 `supabase/schema.sql` → incollalo in Supabase > SQL Editor > Run.
 (Cancella e ricrea le tabelle: va usato solo su un database vuoto.)
 
+## Lingue
+L'app è in **inglese** (principale) e **italiano**. Si cambia dal pulsante EN/IT in alto o dalle Impostazioni.
+Tutti i testi sono in `src/lib/strings.js`: per aggiungere una frase scrivila lì in tutte e due le lingue
+e usala nel codice con `t("chiave")`.
+
 ## Diventare admin
 1. Registrati nell'app (Account > Registrati) con la tua email.
 2. In Supabase > SQL Editor esegui (con la TUA email):

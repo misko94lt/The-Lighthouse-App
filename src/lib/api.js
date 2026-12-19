@@ -3,7 +3,9 @@
 import { supabase, isDemo } from "./supabase";
 import { demoArtists, demoPhotos, demoReviews } from "./demoData";
 
-const DEMO_MSG = "Modalità demo: collega Supabase per salvare i dati.";
+// Gli errori hanno un "code": l'app lo traduce (vedi strings.js).
+const fail = (code, text) => Object.assign(new Error(text), { code });
+const demoError = () => fail("demoMsg", "Demo mode: connect Supabase to save data.");
 
 /* ---------- ARTISTI ---------- */
 // filtri = { text, city, style, maxPrice, walkIns }
@@ -73,7 +75,7 @@ export async function getReviews(artistId) {
 
 // Salva (o aggiorna) la recensione dell'utente per questo artista.
 export async function saveReview({ artistId, userId, rating, comment, photoUrl }) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const { error } = await supabase.from("reviews").upsert(
     { artist_id: artistId, user_id: userId, rating, comment: comment || null, photo_url: photoUrl || null },
     { onConflict: "artist_id,user_id" }
@@ -82,7 +84,7 @@ export async function saveReview({ artistId, userId, rating, comment, photoUrl }
 }
 
 export async function deleteReview(id) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const { error } = await supabase.from("reviews").delete().eq("id", id);
   if (error) throw error;
 }
@@ -90,8 +92,8 @@ export async function deleteReview(id) {
 /* ---------- FOTO ---------- */
 // Carica una foto nella cartella dell'utente: images/<id utente>/...
 export async function uploadImage(file, userId) {
-  if (isDemo) throw new Error(DEMO_MSG);
-  if (file.size > 5 * 1024 * 1024) throw new Error("La foto è troppo grande (max 5 MB).");
+  if (isDemo) throw demoError();
+  if (file.size > 5 * 1024 * 1024) throw fail("photoTooBig", "The photo is too big (max 5 MB).");
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
   const path = `${userId}/${Date.now()}.${ext}`;
   const { error } = await supabase.storage.from("images").upload(path, file, { contentType: file.type });
@@ -101,12 +103,9 @@ export async function uploadImage(file, userId) {
 
 /* ---------- RIVENDICA PROFILO ---------- */
 export async function claimArtist({ artistId, userId, message }) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const { error } = await supabase.from("artist_claims").insert({ artist_id: artistId, user_id: userId, message });
-  if (error) {
-    if (error.code === "23505") throw new Error("Hai già inviato una richiesta per questo profilo.");
-    throw error;
-  }
+  if (error) throw error; // 23505 = richiesta già inviata
 }
 
 /* ---------- ADMIN ---------- */
@@ -119,32 +118,29 @@ export const slugify = (s) =>
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 export async function saveArtist(fields, id) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const q = id
     ? supabase.from("artists").update(fields).eq("id", id)
     : supabase.from("artists").insert(fields);
   const { data, error } = await q.select().single();
-  if (error) {
-    if (error.code === "23505") throw new Error("Esiste già un artista con questo link (slug). Cambialo.");
-    throw error;
-  }
+  if (error) throw error; // 23505 = link (slug) già usato
   return data;
 }
 
 export async function deleteArtist(id) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const { error } = await supabase.from("artists").delete().eq("id", id);
   if (error) throw error;
 }
 
 export async function addPhoto(artistId, url, position) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const { error } = await supabase.from("artist_photos").insert({ artist_id: artistId, url, position });
   if (error) throw error;
 }
 
 export async function deletePhoto(id) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const { error } = await supabase.from("artist_photos").delete().eq("id", id);
   if (error) throw error;
 }
@@ -162,7 +158,7 @@ export async function getClaims() {
 
 // status: "approved" (diventa proprietario del profilo) o "rejected"
 export async function setClaimStatus(id, status) {
-  if (isDemo) throw new Error(DEMO_MSG);
+  if (isDemo) throw demoError();
   const { error } = await supabase.from("artist_claims").update({ status }).eq("id", id);
   if (error) throw error;
 }

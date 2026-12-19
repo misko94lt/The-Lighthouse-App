@@ -1,5 +1,6 @@
 // Le "pagine" dell'app e il loro indirizzo.
-import { Routes, Route, Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import HomePage from "./pages/HomePage";
 import ArtistPage from "./pages/ArtistPage";
@@ -13,12 +14,22 @@ import SettingsPage from "./pages/SettingsPage";
 import AdminPage from "./pages/AdminPage";
 import InspirationPage from "./pages/InspirationPage";
 import { isDemo } from "./lib/supabase";
+import { useT } from "./lib/i18n";
+
+// Quando cambi pagina, torna in cima (come in un'app vera)
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
 
 export default function App() {
+  const { t } = useT();
   return (
     <>
+      <ScrollToTop />
       <Header />
-      {isDemo && <div className="demo-bar">Modalità demo: dati di esempio</div>}
+      {isDemo && <div className="demo-bar">{t("demoBar")}</div>}
       <main className="container">
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -31,7 +42,7 @@ export default function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/a/:slug" element={<ArtistPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="*" element={<p className="muted">Pagina non trovata. <Link to="/">Torna alla home</Link></p>} />
+          <Route path="*" element={<p className="muted">{t("notFound")} <Link to="/">{t("backHome")}</Link></p>} />
         </Routes>
       </main>
       <TabBar />

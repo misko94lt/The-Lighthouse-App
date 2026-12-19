@@ -3,21 +3,26 @@ import { useAuth } from "../lib/auth";
 import { isDemo } from "../lib/supabase";
 import { Link } from "react-router-dom";
 import LoginPage from "./LoginPage";
+import { useT } from "../lib/i18n";
 
-const SettingsLink = () => <p className="center"><Link to="/impostazioni" className="btn btn-ghost">Impostazioni</Link></p>;
+function SettingsLink() {
+  const { t } = useT();
+  return <p className="center"><Link to="/impostazioni" className="btn btn-ghost">{t("settings")}</Link></p>;
+}
 
 export default function AccountPage() {
   const { user, profile, isAdmin, signOut } = useAuth();
+  const { t } = useT();
   if (isDemo || !user) return <><LoginPage /><SettingsLink /></>;
-  const roles = { customer: "Cliente", artist: "Artista", admin: "Admin" };
+  const roles = { customer: t("roleCustomer"), artist: t("roleArtist"), admin: t("roleAdmin") };
   return (
     <section className="card form auth">
-      <h1>{profile?.full_name || "Il tuo account"}</h1>
+      <h1>{profile?.full_name || t("yourAccount")}</h1>
       <p className="muted">{user.email}</p>
-      <p>Ruolo: <strong>{roles[profile?.role] || "Cliente"}</strong></p>
-      {isAdmin && <Link to="/admin" className="btn">Pannello Admin</Link>}
-      <button className="btn btn-ghost" onClick={signOut}>Esci</button>
-      <Link to="/impostazioni" className="link-btn">Impostazioni</Link>
+      <p>{t("role")}: <strong>{roles[profile?.role] || roles.customer}</strong></p>
+      {isAdmin && <Link to="/admin" className="btn">{t("adminPanel")}</Link>}
+      <button className="btn btn-ghost" onClick={signOut}>{t("logout")}</button>
+      <Link to="/impostazioni" className="link-btn">{t("settings")}</Link>
     </section>
   );
 }
