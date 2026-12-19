@@ -13,8 +13,8 @@ export default defineConfig({
       manifest: {
         name: "The Lighthouse",
         short_name: "Lighthouse",
-        description: "Scopri e recensisci i migliori tatuatori.",
-        lang: "it",
+        description: "Discover, rate and choose the best tattoo artists.",
+        lang: "en",
         start_url: "/",
         display: "standalone",
         background_color: "#eceae3",

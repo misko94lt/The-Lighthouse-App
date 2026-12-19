@@ -8,6 +8,7 @@ import { searchArtists, getStyles } from "../lib/api";
 import { directionsUrl } from "../lib/links";
 import Avatar from "../components/Avatar";
 import { NavIcon } from "../components/Icons";
+import { useT } from "../lib/i18n";
 
 const pin = L.divIcon({ className: "map-pin", html: "<span>✦</span>", iconSize: [30, 30], iconAnchor: [15, 15] });
 
@@ -19,6 +20,7 @@ export default function MapPage() {
   const map = useRef(null);
   const layer = useRef(null);
   const navigate = useNavigate();
+  const { t } = useT();
 
   useEffect(() => {
     searchArtists().then(setAll).catch(() => setAll([]));
@@ -53,14 +55,14 @@ export default function MapPage() {
 
   return (
     <>
-      <h1 className="display page-title">Mappa</h1>
-      <p className="serif muted sub">Trova i tatuatori vicino a te, per stile</p>
+      <h1 className="display page-title">{t("mapTitle")}</h1>
+      <p className="serif muted sub">{t("mapSub")}</p>
       <div className="chips">
-        <button className={!style ? "chip on" : "chip"} onClick={() => setStyle("")}>Tutti</button>
+        <button className={!style ? "chip on" : "chip"} onClick={() => setStyle("")}>{t("all")}</button>
         {styles.map((s) => <button key={s} className={style === s ? "chip on" : "chip"} onClick={() => setStyle(style === s ? "" : s)}>{s}</button>)}
       </div>
       <div ref={box} className="map" />
-      {all && shown.length === 0 && <p className="muted">Nessun artista con un indirizzo sulla mappa.</p>}
+      {all && shown.length === 0 && <p className="muted">{t("mapEmpty")}</p>}
       <div className="list">
         {shown.map((a) => (
           <div key={a.id} className="card map-row">
@@ -68,7 +70,7 @@ export default function MapPage() {
               <Avatar url={a.avatar_url} name={a.name} size={44} />
               <span className="grow"><strong>{a.name}</strong><br /><span className="muted small">{[(a.styles || [])[0], a.city].filter(Boolean).join(" · ")}</span></span>
             </Link>
-            <a href={directionsUrl(a)} target="_blank" rel="noreferrer" className="icon-btn" aria-label="Indicazioni"><NavIcon /></a>
+            <a href={directionsUrl(a)} target="_blank" rel="noreferrer" className="icon-btn" aria-label={t("directions")}><NavIcon /></a>
           </div>
         ))}
       </div>

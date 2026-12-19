@@ -9,12 +9,14 @@ import ReviewForm from "../components/ReviewForm";
 import ClaimBox from "../components/ClaimBox";
 import HeartButton from "../components/HeartButton";
 import { directionsUrl } from "../lib/links";
+import { useT } from "../lib/i18n";
 import { BackIcon, PinIcon, VerifiedIcon, InstagramIcon, GlobeIcon, ShareIcon, NavIcon } from "../components/Icons";
 
 export default function ArtistPage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t, locale } = useT();
   const [artist, setArtist] = useState(undefined);
   const [photos, setPhotos] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -31,8 +33,8 @@ export default function ArtistPage() {
   };
   useEffect(() => { load(); }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (artist === undefined) return <p className="muted">Caricamento…</p>;
-  if (artist === null) return <p className="muted">Artista non trovato. <Link to="/">Torna alla ricerca</Link></p>;
+  if (artist === undefined) return <p className="muted">{t("loading")}</p>;
+  if (artist === null) return <p className="muted">{t("artistNotFound")} <Link to="/">{t("backToSearch")}</Link></p>;
 
   const a = artist;
   const myReview = user && reviews.find((r) => r.user_id === user.id);
@@ -50,58 +52,58 @@ export default function ArtistPage() {
     <>
       <div className="p-cover">
         {a.cover_url ? <img src={a.cover_url} alt="" /> : <div className="ph" />}
-        <button className="round-btn p-back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} aria-label="Indietro"><BackIcon /></button>
+        <button className="round-btn p-back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} aria-label={t("back")}><BackIcon /></button>
         <HeartButton id={a.id} className="p-heart" />
       </div>
       <div className="p-avatar"><Avatar url={a.avatar_url} name={a.name} size={96} /></div>
 
-      <h1 className="p-name">{a.name}{a.verified && <span title="Profilo verificato"><VerifiedIcon size={22} /></span>}</h1>
+      <h1 className="p-name">{a.name}{a.verified && <span title={t("verified")}><VerifiedIcon size={22} /></span>}</h1>
       <div className="muted">{[a.instagram && `@${a.instagram}`, (a.styles || []).join(" · ")].filter(Boolean).join(" · ")}</div>
       <div className="row muted small p-city"><PinIcon size={16} />{[a.studio_name, a.city].filter(Boolean).join(" · ")}</div>
 
       <div className="stats">
-        <div><strong>{Number(a.rating_avg).toFixed(1)}</strong><span>Voto</span></div>
-        <div><strong>{a.review_count}</strong><span>Recensioni</span></div>
-        <div><strong>{a.price_from ? `€${a.price_from}` : "–"}</strong><span>Prezzo da</span></div>
+        <div><strong>{Number(a.rating_avg).toFixed(1)}</strong><span>{t("rating")}</span></div>
+        <div><strong>{a.review_count}</strong><span>{t("reviews")}</span></div>
+        <div><strong>{a.price_from ? `€${a.price_from}` : "–"}</strong><span>{t("priceFromLabel")}</span></div>
       </div>
 
       <div className="tags">
-        {(a.styles || []).map((s) => <Link key={s} to={`/artisti?style=${encodeURIComponent(s)}`} className="tag">{s}</Link>)}
-        {a.walk_ins && <span className="tag">Walk-in</span>}
+        {(a.styles || []).map((s) => <Link key={s} to={`/ispirazione?style=${encodeURIComponent(s)}`} className="tag">{s}</Link>)}
+        {a.walk_ins && <span className="tag">{t("walkIn")}</span>}
         {a.languages?.length ? <span className="tag">{a.languages.join(" / ").toUpperCase()}</span> : null}
       </div>
       {a.bio && <p className="serif bio">{a.bio}</p>}
 
       <div className="row actions">
         {a.instagram
-          ? <a className="btn grow center" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer"><InstagramIcon size={18} /> Contatta su Instagram</a>
+          ? <a className="btn grow center" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer"><InstagramIcon size={18} /> {t("contactIg")}</a>
           : null}
-        {a.website && <a className="square-btn" href={a.website} target="_blank" rel="noreferrer" aria-label="Sito web"><GlobeIcon /></a>}
-        <button className="square-btn" onClick={share} aria-label="Condividi"><ShareIcon /></button>
+        {a.website && <a className="square-btn" href={a.website} target="_blank" rel="noreferrer" aria-label={t("website")}><GlobeIcon /></a>}
+        <button className="square-btn" onClick={share} aria-label={t("share")}><ShareIcon /></button>
       </div>
-      {directions && <a className="btn btn-ghost btn-block" href={directions} target="_blank" rel="noreferrer"><NavIcon size={18} /> Come arrivare</a>}
+      {directions && <a className="btn btn-ghost btn-block" href={directions} target="_blank" rel="noreferrer"><NavIcon size={18} /> {t("directions")}</a>}
 
       {photos.length > 0 && (
         <>
-          <h2 className="section">Portfolio</h2>
+          <h2 className="section">{t("portfolio")}</h2>
           <div className="grid">
             {photos.map((p) => <img key={p.id} src={p.url} alt={p.caption || ""} onClick={() => setZoom(p.url)} />)}
           </div>
         </>
       )}
 
-      <h2 className="section">Recensioni</h2>
+      <h2 className="section">{t("reviews")}</h2>
       {!isOwner && <ReviewForm artist={a} existing={myReview} onSaved={load} />}
-      {reviews.length === 0 && <p className="muted">Ancora nessuna recensione. Scrivi la prima!</p>}
+      {reviews.length === 0 && <p className="muted">{t("noReviews")}</p>}
       {reviews.map((r) => (
         <article key={r.id} className="card review">
           <div className="row">
-            <strong>{r.profiles?.full_name || "Utente"}</strong>
+            <strong>{r.profiles?.full_name || t("user")}</strong>
             <Stars value={r.rating} size={13} />
-            <span className="muted small">{new Date(r.created_at).toLocaleDateString("it-IT")}</span>
+            <span className="muted small">{new Date(r.created_at).toLocaleDateString(locale)}</span>
           </div>
           {r.comment && <p>{r.comment}</p>}
-          {r.photo_url && <img className="review-photo" src={r.photo_url} alt="Foto del tatuaggio" onClick={() => setZoom(r.photo_url)} />}
+          {r.photo_url && <img className="review-photo" src={r.photo_url} alt={t("tattooPhoto")} onClick={() => setZoom(r.photo_url)} />}
         </article>
       ))}
 

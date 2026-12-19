@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { saveArtist, uploadImage, slugify, getPhotos, addPhoto, deletePhoto } from "../lib/api";
+import { useT } from "../lib/i18n";
 
 const list = (s) => s.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
 const num = (s) => (s === "" || s == null ? null : Number(String(s).replace(",", ".")));
 
 export default function ArtistForm({ artist, onDone, onCancel }) {
   const { user } = useAuth();
+  const { t, tErr } = useT();
   const a = artist || {};
   const [f, setF] = useState({
     name: a.name || "", slug: a.slug || "", studio_name: a.studio_name || "", city: a.city || "",
@@ -33,7 +35,7 @@ export default function ArtistForm({ artist, onDone, onCancel }) {
     if (!file) return;
     setBusy(k); setMsg("");
     try { const url = await uploadImage(file, user.id); setF((old) => ({ ...old, [k]: url })); }
-    catch (err) { setMsg(err.message); }
+    catch (err) { setMsg(tErr(err)); }
     setBusy("");
   };
 
@@ -46,20 +48,20 @@ export default function ArtistForm({ artist, onDone, onCancel }) {
         await addPhoto(a.id, url, photos.length + i);
       }
       setPhotos(await getPhotos(a.id));
-    } catch (err) { setMsg(err.message); }
+    } catch (err) { setMsg(tErr(err)); }
     setBusy(""); e.target.value = "";
   };
 
   const removePhoto = async (p) => {
-    if (!window.confirm("Togliere questa foto dal portfolio?")) return;
-    try { await deletePhoto(p.id); setPhotos(photos.filter((x) => x.id !== p.id)); } catch (err) { setMsg(err.message); }
+    if (!window.confirm(t("removePhotoQ"))) return;
+    try { await deletePhoto(p.id); setPhotos(photos.filter((x) => x.id !== p.id)); } catch (err) { setMsg(tErr(err)); }
   };
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!f.name.trim()) return setMsg("Il nome è obbligatorio.");
+    if (!f.name.trim()) return setMsg(t("nameRequired"));
     const slug = slugify(f.slug || f.name);
-    if (!slug) return setMsg("Il link (slug) non è valido.");
+    if (!slug) return setMsg(t("slugInvalid"));
     setBusy("save"); setMsg("");
     try {
       const saved = await saveArtist({
@@ -71,66 +73,66 @@ export default function ArtistForm({ artist, onDone, onCancel }) {
         verified: f.verified, avatar_url: f.avatar_url || null, cover_url: f.cover_url || null,
       }, a.id);
       onDone(saved, !a.id);
-    } catch (err) { setMsg(err.message); }
+    } catch (err) { setMsg(err.code === "23505" ? t("slugTaken") : tErr(err)); }
     setBusy("");
   };
 
   return (
     <form className="card form admin-form" onSubmit={submit}>
-      <h2 className="section">{a.id ? "Modifica artista" : "Nuovo artista"}</h2>
+      <h2 className="section">{a.id ? t("editArtist") : t("newArtist")}</h2>
 
-      <label>Nome *<input value={f.name} onChange={set("name")} required /></label>
-      <label>Link del profilo<span className="muted tiny"> thelighthouse/a/{f.slug || "…"}</span>
+      <label>{t("nameReq")}<input value={f.name} onChange={set("name")} required /></label>
+      <label>{t("profileLink")}<span className="muted tiny"> thelighthouse/a/{f.slug || "…"}</span>
         <input value={f.slug} onChange={(e) => { setSlugTouched(true); set("slug")(e); }} /></label>
-      <label>Studio<input value={f.studio_name} onChange={set("studio_name")} /></label>
-      <label>Città<input value={f.city} onChange={set("city")} /></label>
-      <label>Stili <span className="muted tiny">(separati da virgola, es. blackwork, fine line)</span>
+      <label>{t("studio")}<input value={f.studio_name} onChange={set("studio_name")} /></label>
+      <label>{t("city")}<input value={f.city} onChange={set("city")} /></label>
+      <label>{t("styles")} <span className="muted tiny">{t("stylesHint")}</span>
         <input value={f.styles} onChange={set("styles")} /></label>
-      <label>Bio<textarea rows={3} value={f.bio} onChange={set("bio")} /></label>
-      <label>Instagram <span className="muted tiny">(senza @)</span><input value={f.instagram} onChange={set("instagram")} /></label>
-      <label>Sito web<input type="url" placeholder="https://…" value={f.website} onChange={set("website")} /></label>
-      <label>Prezzo da (€)<input inputMode="numeric" value={f.price_from} onChange={set("price_from")} /></label>
-      <label>Lingue <span className="muted tiny">(es. it, en)</span><input value={f.languages} onChange={set("languages")} /></label>
-      <label className="check"><input type="checkbox" checked={f.walk_ins} onChange={set("walk_ins")} /> Accetta walk-in</label>
-      <label className="check"><input type="checkbox" checked={f.verified} onChange={set("verified")} /> Profilo verificato (spunta)</label>
+      <label>{t("bio")}<textarea rows={3} value={f.bio} onChange={set("bio")} /></label>
+      <label>{t("instagram")} <span className="muted tiny">{t("noAt")}</span><input value={f.instagram} onChange={set("instagram")} /></label>
+      <label>{t("website")}<input type="url" placeholder="https://…" value={f.website} onChange={set("website")} /></label>
+      <label>{t("priceEur")}<input inputMode="numeric" value={f.price_from} onChange={set("price_from")} /></label>
+      <label>{t("languages")} <span className="muted tiny">{t("langHint")}</span><input value={f.languages} onChange={set("languages")} /></label>
+      <label className="check"><input type="checkbox" checked={f.walk_ins} onChange={set("walk_ins")} /> {t("acceptsWalkIn")}</label>
+      <label className="check"><input type="checkbox" checked={f.verified} onChange={set("verified")} /> {t("verifiedCheck")}</label>
 
-      <h3 className="label">Mappa</h3>
-      <label>Indirizzo completo<input value={f.address} onChange={set("address")} placeholder="Via Roma 1, Milano" /></label>
+      <h3 className="label">{t("mapH")}</h3>
+      <label>{t("fullAddress")}<input value={f.address} onChange={set("address")} placeholder="Via Roma 1, Milano" /></label>
       <div className="row nowrap">
-        <label className="grow">Latitudine<input inputMode="decimal" value={f.lat} onChange={set("lat")} placeholder="45.4642" /></label>
-        <label className="grow">Longitudine<input inputMode="decimal" value={f.lng} onChange={set("lng")} placeholder="9.19" /></label>
+        <label className="grow">{t("latitude")}<input inputMode="decimal" value={f.lat} onChange={set("lat")} placeholder="45.4642" /></label>
+        <label className="grow">{t("longitude")}<input inputMode="decimal" value={f.lng} onChange={set("lng")} placeholder="9.19" /></label>
       </div>
-      <p className="muted tiny">Per trovarle: su Google Maps tieni premuto sullo studio, poi tocca i numeri che compaiono per copiarli.</p>
+      <p className="muted tiny">{t("coordsHint")}</p>
 
-      <h3 className="label">Foto</h3>
+      <h3 className="label">{t("photos")}</h3>
       <div className="row nowrap">
         {f.avatar_url ? <img src={f.avatar_url} alt="" className="avatar" style={{ width: 56, height: 56 }} /> : null}
-        <label className="grow">Foto profilo {busy === "avatar_url" && "(caricamento…)"}<input type="file" accept="image/*" onChange={upload("avatar_url")} /></label>
+        <label className="grow">{t("avatarPhoto")} {busy === "avatar_url" && t("uploading")}<input type="file" accept="image/*" onChange={upload("avatar_url")} /></label>
       </div>
       <div className="row nowrap">
         {f.cover_url ? <img src={f.cover_url} alt="" style={{ width: 90, height: 56, objectFit: "cover", borderRadius: 8 }} /> : null}
-        <label className="grow">Copertina {busy === "cover_url" && "(caricamento…)"}<input type="file" accept="image/*" onChange={upload("cover_url")} /></label>
+        <label className="grow">{t("coverPhoto")} {busy === "cover_url" && t("uploading")}<input type="file" accept="image/*" onChange={upload("cover_url")} /></label>
       </div>
 
       {a.id ? (
         <>
-          <h3 className="label">Portfolio</h3>
+          <h3 className="label">{t("portfolio")}</h3>
           <div className="grid">
             {photos.map((p) => (
-              <button type="button" key={p.id} className="thumb" onClick={() => removePhoto(p)} aria-label="Togli foto">
+              <button type="button" key={p.id} className="thumb" onClick={() => removePhoto(p)} aria-label={t("removePhoto")}>
                 <img src={p.url} alt="" /><span>✕</span>
               </button>
             ))}
           </div>
-          <label>Aggiungi foto dei lavori {busy === "photos" && "(caricamento…)"}
+          <label>{t("addWorkPhotos")} {busy === "photos" && t("uploading")}
             <input type="file" accept="image/*" multiple onChange={addPortfolio} /></label>
         </>
-      ) : <p className="muted tiny">Le foto del portfolio si aggiungono dopo aver salvato l'artista.</p>}
+      ) : <p className="muted tiny">{t("photosAfterSave")}</p>}
 
       {msg && <p className="error">{msg}</p>}
       <div className="row">
-        <button className="btn" disabled={!!busy}>{busy === "save" ? "Salvataggio…" : "Salva"}</button>
-        <button type="button" className="btn btn-ghost" onClick={onCancel}>Annulla</button>
+        <button className="btn" disabled={!!busy}>{busy === "save" ? t("saving") : t("save")}</button>
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
       </div>
     </form>
   );

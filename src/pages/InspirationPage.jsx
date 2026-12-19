@@ -5,9 +5,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { getFeed, getStyles, PAGE_SIZE } from "../lib/api";
 import Avatar from "../components/Avatar";
 import { VerifiedIcon } from "../components/Icons";
+import { useT } from "../lib/i18n";
 
 export default function InspirationPage() {
   const [params, setParams] = useSearchParams();
+  const { t, tErr } = useT();
   const style = params.get("style") || "";
   const [styles, setStyles] = useState([]);
   const [photos, setPhotos] = useState(null);
@@ -23,7 +25,7 @@ export default function InspirationPage() {
     setPhotos(null); setPage(0); setError("");
     getFeed({ style, page: 0 })
       .then((l) => { setPhotos(l); setMore(l.length === PAGE_SIZE); })
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(tErr(e)));
   }, [style]);
 
   const loadMore = async () => {
@@ -31,7 +33,7 @@ export default function InspirationPage() {
     try {
       const l = await getFeed({ style, page: next });
       setPhotos((old) => [...old, ...l]); setPage(next); setMore(l.length === PAGE_SIZE);
-    } catch (e) { setError(e.message); }
+    } catch (e) { setError(tErr(e)); }
   };
 
   const pick = (s) => {
@@ -42,26 +44,26 @@ export default function InspirationPage() {
 
   return (
     <>
-      <h1 className="display page-title">Ispirazione</h1>
-      <p className="serif muted sub">Trova lo stile che ti piace, poi l'artista che lo fa</p>
+      <h1 className="display page-title">{t("inspoPage")}</h1>
+      <p className="serif muted sub">{t("inspoPageSub")}</p>
       <div className="chips">
-        <button className={!style ? "chip on" : "chip"} onClick={() => pick("")}>Tutti</button>
+        <button className={!style ? "chip on" : "chip"} onClick={() => pick("")}>{t("all")}</button>
         {styles.map((s) => <button key={s} className={style === s ? "chip on" : "chip"} onClick={() => pick(s)}>{s}</button>)}
       </div>
 
       {error && <p className="error">{error}</p>}
-      {photos === null && !error && <p className="muted">Caricamento…</p>}
-      {photos?.length === 0 && <p className="muted">Ancora nessuna foto{style ? " per questo stile" : ""}. Le foto arrivano dai portfolio degli artisti.</p>}
+      {photos === null && !error && <p className="muted">{t("loading")}</p>}
+      {photos?.length === 0 && <p className="muted">{style ? t("noPhotosStyle") : t("noPhotos")}</p>}
 
       <div className="masonry">
         {photos?.map((p) => (
           <button key={p.id} className="tile" onClick={() => setOpen(p)}>
-            <img src={p.url} alt={p.caption || `Lavoro di ${p.artists.name}`} loading="lazy" />
+            <img src={p.url} alt={p.caption || t("workBy", { name: p.artists.name })} loading="lazy" />
             <span className="tile-name">{p.artists.name}</span>
           </button>
         ))}
       </div>
-      {more && <button className="btn btn-ghost btn-block" onClick={loadMore}>Carica altre foto</button>}
+      {more && <button className="btn btn-ghost btn-block" onClick={loadMore}>{t("loadMore")}</button>}
 
       {open && (
         <div className="sheet-bg" onClick={() => setOpen(null)}>
@@ -75,8 +77,8 @@ export default function InspirationPage() {
                 <span className="muted small">{[(open.artists.styles || []).slice(0, 2).join(" · "), open.artists.city].filter(Boolean).join(" · ")}</span>
               </div>
             </div>
-            <Link to={`/a/${open.artists.slug}`} className="btn btn-block">Vedi l'artista</Link>
-            <button className="btn btn-ghost btn-block" onClick={() => setOpen(null)}>Chiudi</button>
+            <Link to={`/a/${open.artists.slug}`} className="btn btn-block">{t("seeArtist")}</Link>
+            <button className="btn btn-ghost btn-block" onClick={() => setOpen(null)}>{t("close")}</button>
           </div>
         </div>
       )}
