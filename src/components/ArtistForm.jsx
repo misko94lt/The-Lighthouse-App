@@ -1,13 +1,14 @@
-// Modulo Admin per creare o modificare un artista (con foto).
+// Modulo per creare o modificare un artista (con foto).
+// mode: "admin" (tutto), "owner" (il tatuatore modifica il suo), "join" (il tatuatore si iscrive).
 import { useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
-import { saveArtist, uploadImage, slugify, getPhotos, addPhoto, deletePhoto } from "../lib/api";
+import { saveArtist, submitArtist, uploadImage, slugify, getPhotos, addPhoto, deletePhoto } from "../lib/api";
 import { useT } from "../lib/i18n";
 
 const list = (s) => s.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
 const num = (s) => (s === "" || s == null ? null : Number(String(s).replace(",", ".")));
 
-export default function ArtistForm({ artist, onDone, onCancel }) {
+export default function ArtistForm({ artist, onDone, onCancel, mode = "admin" }) {
   const { user } = useAuth();
   const { t, tErr } = useT();
   const a = artist || {};
@@ -64,14 +65,16 @@ export default function ArtistForm({ artist, onDone, onCancel }) {
     if (!slug) return setMsg(t("slugInvalid"));
     setBusy("save"); setMsg("");
     try {
-      const saved = await saveArtist({
+      const fields = {
         name: f.name.trim(), slug, studio_name: f.studio_name.trim() || null, city: f.city.trim() || null,
         address: f.address.trim() || null, lat: num(f.lat), lng: num(f.lng),
         styles: list(f.styles), bio: f.bio.trim() || null,
         instagram: f.instagram.trim().replace(/^@/, "") || null, website: f.website.trim() || null,
         price_from: num(f.price_from), walk_ins: f.walk_ins, languages: list(f.languages),
-        verified: f.verified, avatar_url: f.avatar_url || null, cover_url: f.cover_url || null,
-      }, a.id);
+        avatar_url: f.avatar_url || null, cover_url: f.cover_url || null,
+        ...(mode === "admin" ? { verified: f.verified } : {}),
+      };
+      const saved = mode === "join" && !a.id ? await submitArtist(fields, user.id) : await saveArtist(fields, a.id);
       onDone(saved, !a.id);
     } catch (err) { setMsg(err.code === "23505" ? t("slugTaken") : tErr(err)); }
     setBusy("");
@@ -79,7 +82,7 @@ export default function ArtistForm({ artist, onDone, onCancel }) {
 
   return (
     <form className="card form admin-form" onSubmit={submit}>
-      <h2 className="section">{a.id ? t("editArtist") : t("newArtist")}</h2>
+      <h2 className="section">{mode === "join" && !a.id ? t("joinFormTitle") : a.id ? t("editArtist") : t("newArtist")}</h2>
 
       <label>{t("nameReq")}<input value={f.name} onChange={set("name")} required /></label>
       <label>{t("profileLink")}<span className="muted tiny"> thelighthouse/a/{f.slug || "…"}</span>
@@ -94,7 +97,7 @@ export default function ArtistForm({ artist, onDone, onCancel }) {
       <label>{t("priceEur")}<input inputMode="numeric" value={f.price_from} onChange={set("price_from")} /></label>
       <label>{t("languages")} <span className="muted tiny">{t("langHint")}</span><input value={f.languages} onChange={set("languages")} /></label>
       <label className="check"><input type="checkbox" checked={f.walk_ins} onChange={set("walk_ins")} /> {t("acceptsWalkIn")}</label>
-      <label className="check"><input type="checkbox" checked={f.verified} onChange={set("verified")} /> {t("verifiedCheck")}</label>
+      {mode === "admin" && <label className="check"><input type="checkbox" checked={f.verified} onChange={set("verified")} /> {t("verifiedCheck")}</label>}
 
       <h3 className="label">{t("mapH")}</h3>
       <label>{t("fullAddress")}<input value={f.address} onChange={set("address")} placeholder="Via Roma 1, Milano" /></label>
@@ -131,7 +134,7 @@ export default function ArtistForm({ artist, onDone, onCancel }) {
 
       {msg && <p className="error">{msg}</p>}
       <div className="row">
-        <button className="btn" disabled={!!busy}>{busy === "save" ? t("saving") : t("save")}</button>
+        <button className="btn" disabled={!!busy}>{busy === "save" ? t("saving") : mode === "join" && !a.id ? t("sendForReview") : t("save")}</button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
       </div>
     </form>

@@ -1,7 +1,7 @@
 // Pagina profilo di un artista: info, portfolio, recensioni.
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { getArtistBySlug, getPhotos, getReviews } from "../lib/api";
+import { getArtistBySlug, getPhotos, getReviews, trackEvent } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import Avatar from "../components/Avatar";
 import Stars from "../components/Stars";
@@ -27,6 +27,7 @@ export default function ArtistPage() {
     setArtist(a);
     if (!a) return;
     document.title = `${a.name} · The Lighthouse`;
+    if (!user || a.owner_id !== user.id) trackEvent(a.id, "view");
     const [p, r] = await Promise.all([getPhotos(a.id), getReviews(a.id)]);
     setPhotos(p);
     setReviews(r);
@@ -76,12 +77,12 @@ export default function ArtistPage() {
 
       <div className="row actions">
         {a.instagram
-          ? <a className="btn grow center" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer"><InstagramIcon size={18} /> {t("contactIg")}</a>
+          ? <a className="btn grow center" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer" onClick={() => trackEvent(a.id, "instagram")}><InstagramIcon size={18} /> {t("contactIg")}</a>
           : null}
-        {a.website && <a className="square-btn" href={a.website} target="_blank" rel="noreferrer" aria-label={t("website")}><GlobeIcon /></a>}
+        {a.website && <a className="square-btn" href={a.website} target="_blank" rel="noreferrer" onClick={() => trackEvent(a.id, "website")} aria-label={t("website")}><GlobeIcon /></a>}
         <button className="square-btn" onClick={share} aria-label={t("share")}><ShareIcon /></button>
       </div>
-      {directions && <a className="btn btn-ghost btn-block" href={directions} target="_blank" rel="noreferrer"><NavIcon size={18} /> {t("directions")}</a>}
+      {directions && <a className="btn btn-ghost btn-block" href={directions} target="_blank" rel="noreferrer" onClick={() => trackEvent(a.id, "directions")}><NavIcon size={18} /> {t("directions")}</a>}
 
       {photos.length > 0 && (
         <>

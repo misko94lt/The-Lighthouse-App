@@ -50,6 +50,12 @@ export default function HomePage() {
         <Link to="/merch" className="btn btn-ghost">{t("shopMerch")}</Link>
       </section>
 
+      <section className="card join-cta">
+        <h2 className="section">{t("joinCtaTitle")}</h2>
+        <p className="serif muted">{t("joinCtaText")}</p>
+        <Link to="/join" className="btn">{t("joinCta")}</Link>
+      </section>
+
       <h2 className="section">{t("communityTitle")}</h2>
       <p className="serif muted sub">{t("communitySub")}</p>
       <div className="ig-grid">

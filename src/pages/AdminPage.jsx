@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { isDemo } from "../lib/supabase";
-import { searchArtists, deleteArtist, getClaims, setClaimStatus } from "../lib/api";
+import { adminListArtists, deleteArtist, getClaims, setClaimStatus, setArtistStatus } from "../lib/api";
 import ArtistForm from "../components/ArtistForm";
 import Avatar from "../components/Avatar";
 import { useT } from "../lib/i18n";
@@ -21,7 +21,7 @@ export default function AdminPage() {
   const [msg, setMsg] = useState("");
 
   const load = () => {
-    searchArtists().then(setArtists).catch((e) => setMsg(tErr(e)));
+    adminListArtists().then(setArtists).catch((e) => setMsg(tErr(e)));
     getClaims().then(setClaims).catch((e) => setMsg(tErr(e)));
   };
   useEffect(() => { if (isAdmin) load(); }, [isAdmin]);
@@ -43,7 +43,11 @@ export default function AdminPage() {
   const decide = async (c, status) => {
     try { await setClaimStatus(c.id, status); load(); } catch (e) { setMsg(tErr(e)); }
   };
-  const pending = claims?.filter((c) => c.status === "pending").length || 0;
+  const decideArtist = async (a, status) => {
+    try { await setArtistStatus(a.id, status); load(); } catch (e) { setMsg(tErr(e)); }
+  };
+  const newStudios = artists?.filter((a) => a.status === "pending") || [];
+  const pending = (claims?.filter((c) => c.status === "pending").length || 0) + newStudios.length;
 
   return (
     <>
@@ -62,7 +66,8 @@ export default function AdminPage() {
             {artists?.map((a) => (
               <div key={a.id} className="card map-row">
                 <Avatar url={a.avatar_url} name={a.name} size={44} />
-                <Link to={`/a/${a.slug}`} className="grow plain"><strong>{a.name}</strong><br />
+                <Link to={`/a/${a.slug}`} className="grow plain"><strong>{a.name}</strong>
+                  {a.status && a.status !== "approved" && <> <span className="tag tiny">{a.status === "pending" ? STATUS.pending : t("hidden")}</span></>}<br />
                   <span className="muted small">{[a.city, (a.styles || []).join(", ")].filter(Boolean).join(" · ")}</span></Link>
                 <button className="link-btn" onClick={() => { setMsg(""); setEditing(a); }}>{t("edit")}</button>
                 <button className="link-btn danger" onClick={() => remove(a)}>{t("delete")}</button>
@@ -73,7 +78,26 @@ export default function AdminPage() {
         </>
       ) : (
         <div className="list">
-          {claims?.length === 0 && <p className="muted">{t("noRequests")}</p>}
+          {newStudios.length > 0 && <h3 className="label">{t("pendingArtists")}</h3>}
+          {newStudios.map((a) => (
+            <div key={a.id} className="card">
+              <div className="row nowrap">
+                <Avatar url={a.avatar_url} name={a.name} size={44} />
+                <div className="grow"><strong>{a.name}</strong><br />
+                  <span className="muted small">{[a.studio_name, a.city, (a.styles || []).join(", ")].filter(Boolean).join(" · ")}</span></div>
+              </div>
+              {a.bio && <p className="serif">"{a.bio}"</p>}
+              <p className="muted tiny">{t("submittedBy")} · {new Date(a.created_at).toLocaleDateString(locale)}
+                {a.instagram && <> · <a href={`https://instagram.com/${a.instagram.replace(/^@/, "")}`} target="_blank" rel="noreferrer">@{a.instagram.replace(/^@/, "")}</a></>}</p>
+              <div className="row">
+                <button className="btn" onClick={() => decideArtist(a, "approved")}>{t("approve")}</button>
+                <button className="btn btn-ghost" onClick={() => setEditing(a)}>{t("edit")}</button>
+                <button className="btn btn-ghost" onClick={() => decideArtist(a, "rejected")}>{t("reject")}</button>
+              </div>
+            </div>
+          ))}
+          {newStudios.length > 0 && <h3 className="label">{t("profileClaims")}</h3>}
+          {claims?.length === 0 && newStudios.length === 0 && <p className="muted">{t("noRequests")}</p>}
           {claims?.map((c) => (
             <div key={c.id} className="card">
               <div className="row between">

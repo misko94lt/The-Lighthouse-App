@@ -12,13 +12,18 @@ Play Store con lo stesso codice.
   Media voti calcolata dal database.
 - **Rivendica profilo**: un tatuatore chiede il suo profilo, l'admin approva.
 - **Preferiti** (cuore), **Mappa** degli artisti, **Merch** (link al negozio), **Impostazioni** con modalità scura.
-- **Admin** (`/admin`): aggiungi/modifica/elimina artisti con foto e coordinate, approva le rivendicazioni.
+- **Admin** (`/admin`): aggiungi/modifica/elimina artisti con foto e coordinate, approva i nuovi studi e le rivendicazioni.
+- **Iscriviti come artista** (`/join`): un tatuatore loggato propone il suo studio; resta nascosto finché l'admin non lo approva.
+- **Il mio studio** (`/studio`): il tatuatore vede visite e clic (Instagram, sito, indicazioni) e modifica profilo e foto.
 - Tutto è visibile **senza login**; il login serve solo per scrivere.
 - Senza Supabase collegato parte in **modalità demo** con 3 artisti di esempio.
 
 ## Database
 `supabase/schema.sql` → incollalo in Supabase > SQL Editor > Run.
 (Cancella e ricrea le tabelle: va usato solo su un database vuoto.)
+
+Aggiornamenti, da eseguire una volta ciascuno, in ordine, nello stesso modo:
+- `supabase/002_artist_signup.sql`: iscrizione dei tatuatori e statistiche. Non cancella dati.
 
 ## Lingue
 L'app è in **inglese** (principale) e **italiano**. Si cambia dal pulsante EN/IT in alto o dalle Impostazioni.
