@@ -7,10 +7,10 @@ import { isDemo } from "../lib/supabase";
 import Stars from "./Stars";
 import { useT } from "../lib/i18n";
 
-export default function ReviewForm({ artist, existing, onSaved }) {
+export default function ReviewForm({ artist, existing, onSaved, autoOpen = false }) {
   const { user } = useAuth();
   const { t, tErr } = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const [rating, setRating] = useState(existing?.rating || 0);
   const [comment, setComment] = useState(existing?.comment || "");
   const [file, setFile] = useState(null);
@@ -20,7 +20,7 @@ export default function ReviewForm({ artist, existing, onSaved }) {
   const [msg, setMsg] = useState("");
 
   if (isDemo) return <p className="muted small">{t("reviewsDemo")}</p>;
-  if (!user) return <p><Link to={`/login?next=/a/${artist.slug}`} className="btn">{t("loginToReview")}</Link></p>;
+  if (!user) return <p><Link to={`/login?next=${encodeURIComponent(`/a/${artist.slug}?r=1`)}`} className="btn">{t("loginToReview")}</Link></p>;
   if (!open) return <p><button className="btn" onClick={() => setOpen(true)}>{existing ? t("editReview") : t("writeReview")}</button></p>;
 
   const submit = async (e) => {

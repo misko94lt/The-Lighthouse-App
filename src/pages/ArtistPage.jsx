@@ -1,6 +1,6 @@
 // Pagina profilo di un artista: info, portfolio, recensioni.
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getArtistBySlug, getPhotos, getReviews, trackEvent } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import Avatar from "../components/Avatar";
@@ -17,6 +17,8 @@ export default function ArtistPage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const wantsReview = params.get("r") === "1";
   const { t } = useT();
   const [artist, setArtist] = useState(undefined);
   const [photos, setPhotos] = useState([]);
@@ -34,6 +36,10 @@ export default function ArtistPage() {
     setReviews(r);
   };
   useEffect(() => { load(); }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Arrivati dal QR o dalla storia "Recensiscimi": porta subito alle recensioni.
+  useEffect(() => {
+    if (wantsReview && artist) setTimeout(() => document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" }), 300);
+  }, [wantsReview, artist]);
 
   if (artist === undefined) return <p className="muted">{t("loading")}</p>;
   if (artist === null) return <p className="muted">{t("artistNotFound")} <Link to="/">{t("backToSearch")}</Link></p>;
@@ -95,8 +101,8 @@ export default function ArtistPage() {
         </>
       )}
 
-      <h2 className="section">{t("reviews")}</h2>
-      {!isOwner && <ReviewForm artist={a} existing={myReview} onSaved={load} />}
+      <h2 className="section" id="reviews">{t("reviews")}</h2>
+      {!isOwner && <ReviewForm artist={a} existing={myReview} onSaved={load} autoOpen={wantsReview} />}
       {reviews.length === 0 && <p className="muted">{t("noReviews")}</p>}
       {reviews.map((r) => <ReviewItem key={r.id} review={r} isOwner={isOwner} onChanged={load} onZoom={setZoom} />)}
 

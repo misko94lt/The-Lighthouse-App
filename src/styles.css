@@ -273,3 +273,11 @@ select { width: auto; }
 .map-wrap { position: relative; }
 .map-locate { position: absolute; right: 12px; bottom: 26px; z-index: 500; padding: 8px 14px; font-size: .85rem; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
 .chip:disabled { opacity: .6; }
+
+/* Kit Recensiscimi e pagina Privacy */
+.kit { display: grid; gap: 10px; margin: 6px 0; }
+.kit .label { margin: 0; }
+.kit p { margin: 0; }
+.legal h2.label { margin-top: 26px; }
+.legal p, .legal li { line-height: 1.55; }
+.legal ul { padding-left: 20px; }
