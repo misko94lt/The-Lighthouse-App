@@ -24,7 +24,10 @@ export default function HomePage() {
         <div className="kicker">✦ ✦ ✦ &nbsp;{t("heroKicker")}</div>
         <h1 className="display">{t("heroTitle1")}<br />{t("heroTitle2")}</h1>
         <p className="serif">{t("heroText")}</p>
-        <Link to="/artisti" className="btn btn-light">{t("heroCta")}</Link>
+        <div className="row">
+          <Link to="/artisti" className="btn btn-light">{t("heroCta")}</Link>
+          <Link to="/artisti?near=1" className="btn btn-outline-light">⌖ {t("nearMeCta")}</Link>
+        </div>
       </section>
 
       {styles.length > 0 && (

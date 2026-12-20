@@ -1,1 +1,11 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/" }] }
+{
+  "rewrites": [
+    {
+      "source": "/a/:slug",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegrambot|twitterbot|slackbot|discordbot|linkedinbot|pinterest|skypeuripreview|applebot|googlebot|bingbot|embedly|iframely|redditbot|vkshare|viber).*" }],
+      "missing": [{ "type": "query", "key": "app" }],
+      "destination": "/api/og?slug=:slug"
+    },
+    { "source": "/((?!api/).*)", "destination": "/" }
+  ]
+}

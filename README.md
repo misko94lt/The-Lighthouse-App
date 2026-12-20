@@ -12,6 +12,8 @@ Play Store con lo stesso codice.
   Media voti calcolata dal database.
 - **Rivendica profilo**: un tatuatore chiede il suo profilo, l'admin approva.
 - **Preferiti** (cuore), **Mappa** degli artisti, **Merch** (link al negozio), **Impostazioni** con modalità scura.
+- **Vicino a me**: in Home, Artisti e Mappa; usa la posizione del telefono e ordina gli studi per distanza.
+- **Anteprime dei link**: chi condivide un profilo su WhatsApp/Instagram/Telegram vede foto, nome, voto e stili (`api/og.js` + `vercel.json`, solo per i robot delle app).
 - **Admin** (`/admin`): aggiungi/modifica/elimina artisti con foto e coordinate, approva i nuovi studi e le rivendicazioni.
 - **Iscriviti come artista** (`/join`): un tatuatore loggato propone il suo studio; resta nascosto finché l'admin non lo approva.
 - **Recensioni affidabili**: foto appena fatto + da guarito, mese del tatuaggio, risposta pubblica dell'artista, "Segnala" (l'admin nasconde o lascia).

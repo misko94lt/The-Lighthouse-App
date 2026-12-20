@@ -296,4 +296,11 @@ export const strings = {
   quoteContactLabel: { en: "Contact", it: "Contatto" },
   deleteQuoteQ: { en: "Delete this request?", it: "Eliminare questa richiesta?" },
   statQuotes: { en: "Quote requests", it: "Richieste preventivo" },
+
+  // Vicino a me
+  nearMe: { en: "Near me", it: "Vicino a me" },
+  locating: { en: "Finding you…", it: "Ti sto cercando…" },
+  locDenied: { en: "Location is blocked: allow it in your browser settings to see the closest artists.", it: "La posizione è bloccata: consentila nelle impostazioni del browser per vedere gli artisti più vicini." },
+  locUnavailable: { en: "Couldn't get your location. Try again outdoors or check GPS.", it: "Non riesco a trovare la tua posizione. Riprova o controlla il GPS." },
+  nearMeCta: { en: "Artists near me", it: "Artisti vicino a me" },
 };

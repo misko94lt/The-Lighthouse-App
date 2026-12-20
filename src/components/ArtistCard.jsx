@@ -5,6 +5,7 @@ import Avatar from "./Avatar";
 import HeartButton from "./HeartButton";
 import { PinIcon, VerifiedIcon } from "./Icons";
 import { useT } from "../lib/i18n";
+import { formatKm } from "../lib/geo";
 
 export default function ArtistCard({ artist: a }) {
   const { t } = useT();
@@ -24,7 +25,7 @@ export default function ArtistCard({ artist: a }) {
       </div>
       <div className="acard-body">
         <div className="row between">
-          <span className="row muted small"><PinIcon size={15} />{[a.studio_name, a.city].filter(Boolean).join(" · ")}</span>
+          <span className="row muted small"><PinIcon size={15} />{[a.distance != null && formatKm(a.distance), a.studio_name, a.city].filter(Boolean).join(" · ")}</span>
           {a.price_from ? <strong className="small">{t("priceFrom", { n: a.price_from })}</strong> : null}
         </div>
         <div className="row small">
