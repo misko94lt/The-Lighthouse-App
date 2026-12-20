@@ -303,4 +303,20 @@ export const strings = {
   locDenied: { en: "Location is blocked: allow it in your browser settings to see the closest artists.", it: "La posizione è bloccata: consentila nelle impostazioni del browser per vedere gli artisti più vicini." },
   locUnavailable: { en: "Couldn't get your location. Try again outdoors or check GPS.", it: "Non riesco a trovare la tua posizione. Riprova o controlla il GPS." },
   nearMeCta: { en: "Artists near me", it: "Artisti vicino a me" },
+
+  // Kit "Recensiscimi"
+  kitTitle: { en: "Get more reviews", it: "Fatti recensire" },
+  kitText: { en: "Ask your clients for reviews: post the story and add a link sticker with the copied link, or print the QR for the studio.", it: "Chiedi le recensioni ai tuoi clienti: pubblica la storia e aggiungi lo sticker link con il link copiato, oppure stampa il QR per lo studio." },
+  kitStory: { en: "Instagram story", it: "Storia Instagram" },
+  kitPoster: { en: "QR to print", it: "QR da stampare" },
+  kitMaking: { en: "Creating…", it: "Creo…" },
+  kitCopy: { en: "Copy review link", it: "Copia il link per le recensioni" },
+  kitStoryLine: { en: "Did I tattoo you? Leave me a review", it: "Ti ho tatuato? Lasciami una recensione" },
+  kitScan: { en: "Scan and leave a review", it: "Inquadra e lascia una recensione" },
+  kitPosterTitle: { en: "Leave us a review", it: "Lasciaci una recensione" },
+
+  // Privacy e termini
+  legalTitle: { en: "Privacy & Terms", it: "Privacy e Termini" },
+  legalAccept: { en: "By continuing you accept our ", it: "Continuando accetti " },
+  legalLink: { en: "Privacy & Terms", it: "Privacy e Termini" },
 };

@@ -1,6 +1,6 @@
 // Accesso / registrazione con email e password.
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { isDemo } from "../lib/supabase";
 import { useT } from "../lib/i18n";
@@ -9,7 +9,8 @@ export default function LoginPage() {
   const { signIn, signUp, signInWithGoogle } = useAuth();
   const { t, tErr } = useT();
   const [params] = useSearchParams();
-  const next = params.get("next")?.startsWith("/") ? params.get("next") : "/";
+  const raw = params.get("next") || "";
+  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
   const navigate = useNavigate();
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
@@ -50,6 +51,7 @@ export default function LoginPage() {
       <button type="button" className="link-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMsg(""); }}>
         {mode === "login" ? t("noAccount") : t("haveAccount")}
       </button>
+      <p className="tiny muted center">{t("legalAccept")}<Link to="/privacy">{t("legalLink")}</Link></p>
     </form>
   );
 }

@@ -92,8 +92,32 @@ export async function deleteReview(id) {
 
 /* ---------- FOTO ---------- */
 // Carica una foto nella cartella dell'utente: images/<id utente>/...
-export async function uploadImage(file, userId) {
+// Rimpicciolisce la foto (lato lungo max 1600 px, JPEG) prima di caricarla:
+// una foto del telefono passa da 4-8 MB a circa 300 KB.
+async function compressImage(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type) || typeof createImageBitmap !== "function") return file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; // i PNG trasparenti diventano su bianco, non su nero
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close?.();
+    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file; // formato che il browser non sa leggere: carichiamo l'originale
+  }
+}
+
+export async function uploadImage(original, userId) {
   if (isDemo) throw demoError();
+  const file = await compressImage(original);
   if (file.size > 5 * 1024 * 1024) throw fail("photoTooBig", "The photo is too big (max 5 MB).");
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
   const path = `${userId}/${Date.now()}.${ext}`;

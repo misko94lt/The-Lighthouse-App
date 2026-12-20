@@ -6,6 +6,10 @@ import { LangProvider } from "./lib/i18n";
 import App from "./App";
 import "./styles.css";
 import { applyTheme, savedTheme } from "./lib/theme";
+import { inject } from "@vercel/analytics";
+
+// Statistiche delle visite (Vercel Analytics: senza cookie). Solo sul sito vero.
+if (import.meta.env.PROD) inject();
 
 applyTheme(savedTheme()); // chiaro o scuro, come scelto l'ultima volta
 

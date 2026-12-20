@@ -14,6 +14,10 @@ Play Store con lo stesso codice.
 - **Preferiti** (cuore), **Mappa** degli artisti, **Merch** (link al negozio), **Impostazioni** con modalità scura.
 - **Vicino a me**: in Home, Artisti e Mappa; usa la posizione del telefono e ordina gli studi per distanza.
 - **Anteprime dei link**: chi condivide un profilo su WhatsApp/Instagram/Telegram vede foto, nome, voto e stili (`api/og.js` + `vercel.json`, solo per i robot delle app).
+- **Kit "Fatti recensire"** (in Il mio studio): immagine per le storie e QR da stampare con il link `/a/<nome>?r=1`, che apre subito il modulo recensione.
+- **Privacy e Termini** (`/privacy`): bozza da far controllare a un consulente.
+- **Foto compresse** prima del caricamento (lato lungo 1600 px, JPEG).
+- **Statistiche delle visite**: Vercel Analytics (va attivato in Vercel > progetto > Analytics).
 - **Admin** (`/admin`): aggiungi/modifica/elimina artisti con foto e coordinate, approva i nuovi studi e le rivendicazioni.
 - **Iscriviti come artista** (`/join`): un tatuatore loggato propone il suo studio; resta nascosto finché l'admin non lo approva.
 - **Recensioni affidabili**: foto appena fatto + da guarito, mese del tatuaggio, risposta pubblica dell'artista, "Segnala" (l'admin nasconde o lascia).

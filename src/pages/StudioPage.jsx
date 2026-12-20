@@ -6,6 +6,7 @@ import { getMyArtists, getArtistStats, getStudioQuotes, answerQuote } from "../l
 import { useT } from "../lib/i18n";
 import ArtistForm from "../components/ArtistForm";
 import Avatar from "../components/Avatar";
+import ReviewKit from "../components/ReviewKit";
 
 const KINDS = [
   ["view", "statViews"],
@@ -88,6 +89,8 @@ function Studio({ artist: a, onSaved }) {
           </div>
         ))}
       </div>
+
+      {a.status === "approved" && <ReviewKit artist={a} />}
 
       {a.status === "approved" && (
         <>

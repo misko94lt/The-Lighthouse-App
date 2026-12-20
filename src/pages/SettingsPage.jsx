@@ -4,7 +4,7 @@ import { useTheme } from "../lib/theme";
 import { useAuth } from "../lib/auth";
 import { useT, LANGS } from "../lib/i18n";
 import Logo from "../components/Logo";
-import { INSTAGRAM_URL, STORE_URL, COOKIE_URL, PRIVACY_URL, CONTACT_URL } from "../lib/links";
+import { INSTAGRAM_URL, STORE_URL, CONTACT_URL } from "../lib/links";
 
 function Toggle({ on, onChange, label, hint }) {
   return (
@@ -47,8 +47,7 @@ export default function SettingsPage() {
       <Row href={STORE_URL}>{t("visitStore")}</Row>
 
       <h3 className="label">{t("about")}</h3>
-      <Row href={COOKIE_URL}>Cookie Policy</Row>
-      <Row href={PRIVACY_URL}>Privacy Policy</Row>
+      <Row to="/privacy">{t("legalLink")}</Row>
       <Row href={CONTACT_URL}>{t("contactUs")}</Row>
 
       <div className="center settings-foot">
